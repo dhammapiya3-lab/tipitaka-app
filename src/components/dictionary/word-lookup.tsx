@@ -1,6 +1,6 @@
 "use client";
 
-import { CloudOff, SearchX } from "lucide-react";
+import { Check, CloudOff, Pencil, SearchX } from "lucide-react";
 import Link from "next/link";
 import { Fragment, useEffect, useState } from "react";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -63,7 +63,7 @@ const PLAIN_SECTIONS: {
     licensed: true,
     lang: "en",
     credit:
-      "Pāḷi Text Society’s Pāḷi-English Dictionary (PTS PED) — T. W. Rhys Davids · W. Stede 지음, Ānandajoti Bhikkhu 개정판(2025, ancient-buddhist-texts.net). © Pali Text Society, CC BY-NC 3.0. 개정판에 없는 표제어 116개는 예전 Buddhadust 디지털판 뜻풀이(\"예전 판\" 표시)입니다.",
+      'Pāḷi Text Society’s Pāḷi-English Dictionary (PTS PED) — T. W. Rhys Davids · W. Stede 지음, Ānandajoti Bhikkhu 개정판(2025, ancient-buddhist-texts.net). © Pali Text Society, CC BY-NC 3.0. 개정판에 없는 표제어 116개는 예전 Buddhadust 디지털판 뜻풀이("예전 판" 표시)입니다.',
   },
   {
     id: "cone",
@@ -118,56 +118,124 @@ export function DictionaryPicker() {
   const toggle = useSettingsStore((s) => s.toggleDictionary);
   const wordLinks = useSettingsStore((s) => s.dictWordLinks);
   const setWordLinks = useSettingsStore((s) => s.setDictWordLinks);
+  const hidden = useSettingsStore((s) => s.hiddenDictionaries);
+  const setHidden = useSettingsStore((s) => s.setDictionaryHidden);
+  const [editing, setEditing] = useState(false);
+  const visible = DICTIONARY_ORDER.filter((id) => !hidden.includes(id));
   return (
-    <div
-      className="flex flex-wrap items-center gap-1.5"
-      role="group"
-      aria-label="사전 선택"
-    >
-      {DICTIONARY_ORDER.map((id) => {
-        const on = dictionaries.includes(id);
-        return (
-          <button
-            key={id}
-            type="button"
-            aria-pressed={on}
-            onClick={() => toggle(id)}
-            className={cn(
-              "h-8 rounded-lg border px-2.5 text-sm transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-              on
-                ? "border-transparent bg-brand-soft font-semibold text-brand-ink"
-                : "border-line-strong bg-card font-medium text-muted-foreground hover:bg-hover",
-            )}
-          >
-            {DICTIONARY_LABELS[id]}
-          </button>
-        );
-      })}
-      {/* 영어 풀이(PTS·Cone·PEU) 속 빠알리 낱말을 눌러 다시 찾기 — 기본 켬 */}
-      <button
-        type="button"
-        role="switch"
-        aria-checked={wordLinks}
-        onClick={() => setWordLinks(!wordLinks)}
-        title="사전 풀이 속 빠알리 낱말(점선 밑줄)을 누르면 그 낱말을 다시 찾습니다"
-        className="ml-auto inline-flex h-8 items-center gap-1.5 rounded-lg px-2 text-xs font-medium text-muted-foreground hover:bg-hover"
+    <div className="flex flex-col gap-2">
+      <div
+        className="flex flex-wrap items-center gap-1.5"
+        role="group"
+        aria-label="사전 선택"
       >
-        <span
-          aria-hidden
+        {visible.map((id) => {
+          const on = dictionaries.includes(id);
+          return (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={on}
+              onClick={() => toggle(id)}
+              className={cn(
+                "h-8 rounded-lg border px-2.5 text-sm transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                on
+                  ? "border-transparent bg-brand-soft font-semibold text-brand-ink"
+                  : "border-line-strong bg-card font-medium text-muted-foreground hover:bg-hover",
+              )}
+            >
+              {DICTIONARY_LABELS[id]}
+            </button>
+          );
+        })}
+        {/* 칩 줄에 보일 사전 고르기 */}
+        <button
+          type="button"
+          aria-expanded={editing}
+          onClick={() => setEditing((v) => !v)}
+          title="칩 줄에 보일 사전 고르기"
           className={cn(
-            "relative h-4 w-7 rounded-full transition-colors",
-            wordLinks ? "bg-primary" : "bg-gray-300 dark:bg-muted",
+            "inline-flex h-8 items-center gap-1 rounded-lg border border-dashed px-2 text-xs font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+            editing
+              ? "border-primary text-primary"
+              : "border-line-strong text-muted-foreground hover:bg-hover",
           )}
         >
+          <Pencil className="size-3.5" aria-hidden />
+          {editing ? "닫기" : "편집"}
+        </button>
+        {/* 영어 풀이(PTS·Cone·PEU) 속 빠알리 낱말을 눌러 다시 찾기 — 기본 켬 */}
+        <button
+          type="button"
+          role="switch"
+          aria-checked={wordLinks}
+          onClick={() => setWordLinks(!wordLinks)}
+          title="사전 풀이 속 빠알리 낱말(점선 밑줄)을 누르면 그 낱말을 다시 찾습니다"
+          className="ml-auto inline-flex h-8 items-center gap-1.5 rounded-lg px-2 text-xs font-medium text-muted-foreground hover:bg-hover"
+        >
           <span
+            aria-hidden
             className={cn(
-              "absolute top-0.5 size-3 rounded-full bg-white transition-all",
-              wordLinks ? "left-3.5" : "left-0.5",
+              "relative h-4 w-7 rounded-full transition-colors",
+              wordLinks ? "bg-primary" : "bg-gray-300 dark:bg-muted",
             )}
-          />
-        </span>
-        풀이 속 낱말 링크
-      </button>
+          >
+            <span
+              className={cn(
+                "absolute top-0.5 size-3 rounded-full bg-white transition-all",
+                wordLinks ? "left-3.5" : "left-0.5",
+              )}
+            />
+          </span>
+          풀이 속 낱말 링크
+        </button>
+      </div>
+      {editing ? (
+        <div className="rounded-xl border bg-card p-3 shadow-sm">
+          <p className="t-meta mb-2">
+            체크한 사전만 위 칩 줄에 보입니다. 숨긴 사전은 찾기에서도 빠지고,
+            여기서 언제든 다시 꺼낼 수 있습니다.
+          </p>
+          <ul className="flex flex-col gap-0.5">
+            {DICTIONARY_ORDER.map((id) => {
+              const show = !hidden.includes(id);
+              const last = show && visible.length === 1;
+              return (
+                <li key={id}>
+                  <button
+                    type="button"
+                    role="checkbox"
+                    aria-checked={show}
+                    disabled={last}
+                    onClick={() => setHidden(id, show)}
+                    title={last ? "사전 하나는 남겨 두어야 합니다" : undefined}
+                    className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm hover:bg-hover disabled:opacity-60"
+                  >
+                    <span
+                      aria-hidden
+                      className={cn(
+                        "flex size-4 shrink-0 items-center justify-center rounded border",
+                        show
+                          ? "border-primary bg-primary text-primary-foreground"
+                          : "border-line-strong bg-card",
+                      )}
+                    >
+                      {show ? <Check className="size-3" /> : null}
+                    </span>
+                    <span
+                      className={
+                        show ? "text-foreground" : "text-muted-foreground"
+                      }
+                    >
+                      {DICTIONARY_LABELS[id]}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -316,7 +384,9 @@ export function WordLookupResult({
             </section>
           ) : null
         ) : id === "att" ? (
-          result.att.length > 0 ? <AttSection key="att" hits={result.att} /> : null
+          result.att.length > 0 ? (
+            <AttSection key="att" hits={result.att} />
+          ) : null
         ) : (
           (() => {
             const sec = PLAIN_SECTIONS.find((x) => x.id === id);
@@ -400,7 +470,8 @@ function AttSection({ hits }: { hits: AttHit[] }) {
   const [filter, setFilter] = useState<Filter>("all");
   const [shown, setShown] = useState(ATT_PAGE);
   const inFilter = (h: AttHit, f: Filter) =>
-    f === "all" || (f === "more" ? h.layer === "mula" || h.layer === "other" : h.layer === f);
+    f === "all" ||
+    (f === "more" ? h.layer === "mula" || h.layer === "other" : h.layer === f);
   const list = hits.filter((h) => inFilter(h, filter));
   const chip = (id: Filter, label: string) => {
     const n = hits.filter((h) => inFilter(h, id)).length;
@@ -426,7 +497,13 @@ function AttSection({ hits }: { hits: AttHit[] }) {
     );
   };
   const layerName = (h: AttHit) =>
-    h.layer === "attha" ? "주석서" : h.layer === "tika" ? "복주석서" : h.layer === "mula" ? "본문" : "";
+    h.layer === "attha"
+      ? "주석서"
+      : h.layer === "tika"
+        ? "복주석서"
+        : h.layer === "mula"
+          ? "본문"
+          : "";
   return (
     <section className="flex flex-col gap-3">
       <SectionTitle id="att" />
@@ -438,7 +515,10 @@ function AttSection({ hits }: { hits: AttHit[] }) {
       </div>
       <ul className="flex flex-col divide-y rounded-2xl border bg-card px-4 shadow-sm">
         {list.slice(0, shown).map((h) => (
-          <li key={`${h.suttaId}/${h.layer}/${h.para}/${h.source}/${h.term}/${h.line}`} className="py-2.5">
+          <li
+            key={`${h.suttaId}/${h.layer}/${h.para}/${h.source}/${h.term}/${h.line}`}
+            className="py-2.5"
+          >
             <p lang="pi" className="font-pali leading-relaxed">
               <Rich text={h.line} />
             </p>
@@ -469,10 +549,12 @@ function AttSection({ hits }: { hits: AttHit[] }) {
         </Button>
       ) : null}
       <p className="t-meta">
-        VRI 제6차 결집본에서 굵게 찍힌 표제어(풀이하는 말, 보통 “~ti” 앞)를 모았습니다. 이 사이트에 있는 경의
-        주석서·복주석서는 그 문단으로 갈 수 있고, 율장·논장·청정도론 등 아직 이 사이트에 없는 책은 CST Bold
-        Definitions(Digital Pāḷi Dictionary, Bodhirasa Bhikkhu)에서 가져와 책·장 이름을 붙였습니다. 겹치는 곳은 한 번만
-        보여 줍니다. 글은 원문 그대로입니다.
+        VRI 제6차 결집본에서 굵게 찍힌 표제어(풀이하는 말, 보통 “~ti” 앞)를
+        모았습니다. 이 사이트에 있는 경의 주석서·복주석서는 그 문단으로 갈 수
+        있고, 율장·논장·청정도론 등 아직 이 사이트에 없는 책은 CST Bold
+        Definitions(Digital Pāḷi Dictionary, Bodhirasa Bhikkhu)에서 가져와 책·장
+        이름을 붙였습니다. 겹치는 곳은 한 번만 보여 줍니다. 글은 원문
+        그대로입니다.
       </p>
     </section>
   );

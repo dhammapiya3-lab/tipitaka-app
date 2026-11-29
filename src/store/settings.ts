@@ -3,6 +3,7 @@ import { createJSONStorage, persist } from "zustand/middleware";
 import type { DictionaryId } from "@/types";
 import {
   DEFAULT_DICTIONARIES,
+  DICTIONARY_ORDER,
   DEFAULT_EDITIONS,
   DEFAULT_FONT_SIZE,
   DEFAULT_LINE_HEIGHT,
@@ -23,6 +24,9 @@ interface SettingsState {
   editions: string[];
   /** 단어를 찾을 사전 */
   dictionaries: DictionaryId[];
+  /** 사전 칩 줄에서 숨긴 사전 ('편집'에서 고른다) — 숨기면 그 사전 찾기도 꺼진다 */
+  hiddenDictionaries: DictionaryId[];
+  setDictionaryHidden: (id: DictionaryId, hidden: boolean) => void;
   /** 경전 목록에서 본문이 있는 경만 보기 */
   onlyReadable: boolean;
   /** 컴퓨터에서 판본 여럿을 볼 때: 옆으로 나란히(side) · 문장마다 번갈아(alternate) */
@@ -75,6 +79,7 @@ export const useSettingsStore = create<SettingsState>()(
         set({ panelFontSize: clampTo(FONT_SIZES, size) }),
       editions: DEFAULT_EDITIONS,
       dictionaries: DEFAULT_DICTIONARIES,
+      hiddenDictionaries: [],
       onlyReadable: false,
       compareMode: "side",
       wordLinks: false,
@@ -102,6 +107,26 @@ export const useSettingsStore = create<SettingsState>()(
             ? dictionaries.filter((d) => d !== id)
             : [...dictionaries, id];
           return { dictionaries: next.length > 0 ? next : dictionaries };
+        }),
+      // 숨기면 찾기도 끈다. 사전 하나는 늘 보이고 켜져 있어야 한다 — 마지막 켠 사전을 숨기면 남은 첫 사전을 켠다
+      setDictionaryHidden: (id, hidden) =>
+        set(({ dictionaries, hiddenDictionaries }) => {
+          if (!hidden)
+            return {
+              hiddenDictionaries: hiddenDictionaries.filter((d) => d !== id),
+            };
+          const nextHidden = hiddenDictionaries.includes(id)
+            ? hiddenDictionaries
+            : [...hiddenDictionaries, id];
+          const visible = DICTIONARY_ORDER.filter(
+            (d) => !nextHidden.includes(d),
+          );
+          if (visible.length === 0) return {};
+          let next = dictionaries.filter(
+            (d) => d !== id && !nextHidden.includes(d),
+          );
+          if (next.length === 0) next = [visible[0]];
+          return { hiddenDictionaries: nextHidden, dictionaries: next };
         }),
       reset: () =>
         set({
@@ -135,6 +160,7 @@ export const useSettingsStore = create<SettingsState>()(
         panelFontSize,
         editions,
         dictionaries,
+        hiddenDictionaries,
         onlyReadable,
         compareMode,
         pageEditions,
@@ -156,6 +182,7 @@ export const useSettingsStore = create<SettingsState>()(
         lineHeight,
         editions,
         dictionaries,
+        hiddenDictionaries,
         onlyReadable,
       }),
     },
