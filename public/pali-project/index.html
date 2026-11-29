@@ -245,10 +245,13 @@ section.abbr h2{font-size:1.05rem;margin:0 0 8px}
   $('scanClose').addEventListener('click',()=>{$('scan').hidden=true});
   document.addEventListener('keydown',e=>{if($('scan').hidden)return;if(e.key==='Escape')$('scan').hidden=true;else if(e.key==='ArrowLeft'&&e.target.tagName!=='INPUT')showScan(scanB,scanP-1);else if(e.key==='ArrowRight'&&e.target.tagName!=='INPUT')showScan(scanB,scanP+1)});
   fetch('data/mmvols.json').then(r=>r.json()).then(v=>{MMV=v}).catch(()=>{});
+  const FULL_EXT='.json.gz';
   const fullBtn=(did,no)=>no?'<button type="button" class="fullbtn" data-d="'+did+'" data-n="'+no+'" aria-expanded="false">뜻 전체 보기</button>':'';
   async function unzipJson(url){
     const res=await fetch(url); if(!res.ok) throw new Error(res.status);
-    const b=new Uint8Array(await res.arrayBuffer());
+    let b;
+    if(url.endsWith('.txt')){const t=(await res.text()).trim();const bin=atob(t);b=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i)}
+    else b=new Uint8Array(await res.arrayBuffer());
     if(b[0]===0x1f&&b[1]===0x8b){const st=new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'));return JSON.parse(await new Response(st).text())}
     return JSON.parse(new TextDecoder().decode(b));
   }
@@ -258,20 +261,19 @@ section.abbr h2{font-size:1.05rem;margin:0 0 8px}
     return null;
   }
   async function fullText(did,no){
-    const at=slugOfNo(did,no); if(!at) return '';
-    const k=did+'/full/'+at[0];
-    if(!cache[k]) cache[k]=unzipJson('data/'+k+'.json.gz');
-    const arr=await cache[k]; return arr[at[1]]||'';
+    const k=did+'/full';
+    if(!cache[k]) cache[k]=unzipJson('data/'+k+FULL_EXT);
+    const arr=await cache[k]; return arr[no-1]||'';
   }
   document.addEventListener('click',async e=>{
     const b=e.target.closest('.fullbtn'); if(!b) return;
     const box=b.nextElementSibling&&b.nextElementSibling.classList.contains('fulltxt')?b.nextElementSibling:null;
     if(box){box.remove();b.textContent='뜻 전체 보기';b.setAttribute('aria-expanded','false');return}
-    b.textContent='불러오는 중…';
+    b.textContent=cache[b.dataset.d+'/full']?'불러오는 중…':'불러오는 중… (처음 한 번은 몇 초 걸립니다)';
     let t; try{t=await fullText(b.dataset.d,+b.dataset.n)}catch(err){t=null}
     const div=document.createElement('div'); div.className='fulltxt';
     div.textContent=t===null?'뜻 전체를 불러오지 못했습니다. 잠시 뒤 다시 눌러 보세요.':(t||'이 항목에는 더 볼 내용이 없습니다.');
-    if(t===null) delete cache[b.dataset.d+'/full/'+(slugOfNo(b.dataset.d,+b.dataset.n)||[''])[0]];
+    if(t===null) delete cache[b.dataset.d+'/full'];
     b.after(div); b.textContent='접기'; b.setAttribute('aria-expanded','true');
   });
   function senseHtml(d,items,q,first){
