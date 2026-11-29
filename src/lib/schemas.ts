@@ -174,6 +174,7 @@ export const dictionaryIdSchema = z.enum([
   "cone",
   "sibd",
   "sisu",
+  "dppn",
 ]);
 
 export const dictionaryIndexSchema: z.ZodType<DictionaryIndex> = z.object({
@@ -199,6 +200,8 @@ export const dictionaryIndexSchema: z.ZodType<DictionaryIndex> = z.object({
     /** 빠알리-싱할라 (Buddhadatta · Sumaṅgala) — scripts/build-peu.ts sibd / sisu */
     sibd: z.array(z.string()).default([]),
     sisu: z.array(z.string()).default([]),
+    /** Dictionary of Pāli Proper Names (Ānandajoti 개정판) — scripts/build-peu.ts dppn */
+    dppn: z.array(z.string()).default([]),
   }),
   dpdShardSize: z.number().int().positive(),
 });

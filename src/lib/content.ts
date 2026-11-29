@@ -634,6 +634,7 @@ const PLAIN_DICTIONARIES: PlainDictionaryId[] = [
   "mm",
   "sibd",
   "sisu",
+  "dppn",
 ];
 
 async function lookupIds(
@@ -695,6 +696,7 @@ export async function lookupWord(
     cone: [],
     sibd: [],
     sisu: [],
+    dppn: [],
     att: [],
   };
   if (!typed) return empty;

@@ -413,6 +413,17 @@ export default function AboutPage() {
             권리자의 추가 허락이 필요할 수 있다&rdquo;고 밝히고 있습니다.
           </p>
           <p>
+            <span className="font-semibold text-foreground">
+              Dictionary of Pāli Proper Names (DPPN)
+            </span>{" "}
+            — G. P. Malalasekera의 빠알리 고유명사 사전(사람·곳·경 이름)을
+            Ānandajoti Bhikkhu가 고친 개정판(2025)입니다. 자료:
+            ancient-buddhist-texts.net 에서 공개한 DPPN.json(2025년 7월 24일 고침,
+            13,641항목). 이용 조건: CC BY-SA 4.0. 개정자는 이 판이 원서를 그대로 옮긴
+            것이 아니어서(이름 표기를 찾기 쉽게 맞추는 등) 인용할 때는 인쇄본을 확인하라고
+            밝히고 있습니다.
+          </p>
+          <p>
             <span lang="pi" className="font-semibold text-foreground">
               주석서 풀이 (Aṭṭhakathā·Ṭīkā)
             </span>{" "}

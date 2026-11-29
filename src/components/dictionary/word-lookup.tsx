@@ -98,6 +98,13 @@ const PLAIN_SECTIONS: {
     credit:
       "빠알리-싱할라 사전 (Sumaṅgala) — Path Nirvana Foundation이 정리해 GitHub(pnfo/pali-sinhala-dictionary)에 공개한 자료입니다. Path Nirvana Foundation의 사용 허락을 받았습니다(2026-11). 뜻풀이 첫 줄은 싱할라 글자 원래 표제어와 원서 쪽입니다.",
   },
+  {
+    id: "dppn",
+    licensed: true,
+    lang: "en",
+    credit:
+      "Dictionary of Pāli Proper Names — G. P. Malalasekera 지음, Ānandajoti Bhikkhu 개정(2025). ancient-buddhist-texts.net 에서 공개한 자료입니다. CC BY-SA 4.0. 개정판은 원서를 그대로 옮긴 것이 아니므로 인용할 때는 인쇄본을 확인하라고 개정자가 밝히고 있습니다.",
+  },
 ];
 
 type State =

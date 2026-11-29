@@ -41,7 +41,7 @@ function htmlToText(html: string): string {
 }
 
 const ARGS = process.argv.slice(2);
-const MODE = ARGS.includes("cone") ? "cone" : ARGS.includes("sibd") ? "sibd" : ARGS.includes("sisu") ? "sisu" : "peu";
+const MODE = ARGS.includes("cone") ? "cone" : ARGS.includes("sibd") ? "sibd" : ARGS.includes("sisu") ? "sisu" : ARGS.includes("dppn") ? "dppn" : "peu";
 const entries = new Map<string, string[]>();
 const add = (word: string, text: string) => {
   const key = normalizeWord(word);
@@ -52,6 +52,7 @@ const add = (word: string, text: string) => {
 };
 let info: Record<string, string> = {};
 if (MODE === "cone") readCone();
+else if (MODE === "dppn") readDppn();
 else if (MODE === "sibd" || MODE === "sisu") readSinhala(MODE);
 else if (process.env.PEU_DUMP) readPeuDump(process.env.PEU_DUMP);
 else readPeu();
@@ -179,6 +180,42 @@ function readSinhala(mode: "sibd" | "sisu") {
   console.log(`${mode}: 항목 ${n.toLocaleString()}개 · ${info.date}`);
 }
 
+/**
+ * Dictionary of Pāli Proper Names (G. P. Malalasekera, Ānandajoti Bhikkhu 개정 2025, CC BY-SA 4.0)
+ * DPPN_JSON=DPPN.json pnpm build:peu -- dppn — [{name: 표제 HTML, entry: 뜻풀이 HTML}] (https://ancient-buddhist-texts.net/Textual-Studies/DPPN/DPPN.json)
+ * 글은 바꾸지 않는다: 뜻풀이 첫 줄은 원래 표제(번호·다른 이름 포함), 다음 줄부터 뜻풀이.
+ * 열쇠: 표제의 굵은 이름마다 (뒤의 동음이의 번호는 떼고, 띄어 쓴 이름 "Mahā Vana" 는 붙여서 mahāvana,
+ *       끝의 칭호 Thera·Therī·Buddha·Paccekabuddha 를 뗀 열쇠도)
+ */
+function readDppn() {
+  const file = process.env.DPPN_JSON ?? path.join(process.cwd(), "content", "dppn", "DPPN.json");
+  const rows = JSON.parse(readFileSync(file, "utf8")) as unknown;
+  if (!Array.isArray(rows)) throw new Error("DPPN: 목록이 아닙니다");
+  let n = 0;
+  for (const row of rows) {
+    const name = typeof row?.name === "string" ? row.name : null;
+    const entry = typeof row?.entry === "string" ? row.entry : null;
+    if (name === null || entry === null) throw new Error(`DPPN: 꼴이 다른 항목 ${JSON.stringify(row).slice(0, 80)}`);
+    if (name.includes('class="Heading3"')) continue; // 글자 머리(A-An 등)
+    const head = htmlToText(name);
+    const text = `${head}\n${htmlToText(entry)}`;
+    const names = [...name.matchAll(/<b>([\s\S]*?)<\/b>/g)].map((m) => htmlToText(m[1]));
+    for (const nm of names.length ? names : [head]) {
+      for (const form of nm.split(/,| or | and /)) {
+        const bare = form.replace(/\([^)]*\)/g, "").replace(/\s+\d+\.?$/, "").replace(/[.\s]+$/, "").trim();
+        if (!bare) continue;
+        add(bare.replace(/\s+/g, ""), text);
+        // 개정판은 "Mahā Moggallāna Thera", "Dīpaṅkara Buddha" 처럼 칭호를 붙여 표준화했다 → 칭호 없는 열쇠도
+        const plain = bare.replace(/\s+(Thera|Therī|Buddha|Paccekabuddha)$/, "");
+        if (plain !== bare) add(plain.replace(/\s+/g, ""), text);
+      }
+    }
+    n++;
+  }
+  info = { website: "https://ancient-buddhist-texts.net/Textual-Studies/DPPN/index.htm" };
+  console.log(`dppn: 항목 ${n.toLocaleString()}개`);
+}
+
 /** Margaret Cone — Tabfile 한 줄: "1abala|abala<탭>HTML(\n 은 글자 \ n)" */
 function readCone() {
   const file = process.env.CONE_TAB ?? path.join(process.cwd(), "content", "cone", "cone.txt");
@@ -295,6 +332,13 @@ index.dictionaries = [
         label: MODE === "sibd" ? "Pāḷi–Sinhala (Buddhadatta)" : "Pāḷi–Sinhala (Sumaṅgala)",
         license: "Path Nirvana Foundation 사용 허락 (2026-11) — 저장소의 최신 자료를 쓰도록",
         source: `${MODE === "sibd" ? "Buddhadatta 빠알리-싱할라 사전 (buddhadatta_dict.json)" : "Sumaṅgala 빠알리-싱할라 사전 (sumangala_dict.json)"} · Path Nirvana Foundation · ${info.website} · ${info.date} (${String(info.commit).slice(0, 7)})`,
+      }
+    : MODE === "dppn"
+    ? {
+        id: "dppn",
+        label: "Dictionary of Pāli Proper Names (DPPN)",
+        license: "CC BY-SA 4.0",
+        source: `G. P. Malalasekera, Dictionary of Pāli Proper Names · Ānandajoti Bhikkhu 개정판 (2025) · ${info.website} · DPPN.json ${process.env.DPPN_DATE ?? ""}`.trim(),
       }
     : MODE === "cone"
     ? {
