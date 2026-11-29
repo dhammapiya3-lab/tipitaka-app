@@ -179,7 +179,7 @@ function main() {
       const text = (f[cText] ?? "").trim();
       if (!term || !text || attKey(term).length < 2) continue;
       const code = (f[cFile] ?? "").replace(/\.xml$/, "");
-      const mark = "자체 추출(AI 검토)";
+      const mark = "자체 추출(AI 엄격 검토)";
       const want = flat(text).slice(0, 200);
       const hit = want ? byCode.get(code)?.find((t) => t.flat.includes(want)) : undefined;
       if (hit) {

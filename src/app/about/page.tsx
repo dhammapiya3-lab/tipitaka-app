@@ -436,10 +436,11 @@ export default function AboutPage() {
             Dictionary 프로젝트(Bodhirasa Bhikkhu)가 CST 전체에서 뽑은 자료(2026-10-04,
             369,147곳; 저장소에 라이선스 파일은 없고 내용은 VRI 원문)로, 율장·논장·청정도론
             등 이 사이트에 아직 없는 책까지 들어 있습니다. (3) 빠알리 용어집
-            (github.com/dhammapiya3-lab/pali-glossary)의 &ldquo;자체 추출(AI 검토)&rdquo;
-            1,588줄 가운데, 다시 검토해 오류·겹침·확인 권장으로 표시된 964줄을 뺀 624줄 —
-            문장 첫머리의 &ldquo;…ti&rdquo; 꼴을 규칙으로 뽑고 AI가 풀이가 맞다고 본 것
-            (CC BY-NC-SA 4.0). 같은 곳(같은 말·같은 문단)은 한
+            (github.com/dhammapiya3-lab/pali-glossary)의 &ldquo;자체 추출&rdquo; 6,053곳
+            (2026-11-30 엄격 재검토판) — 굵은 글씨와 &ldquo;…ti&rdquo; 꼴 가운데 위 두 자료에
+            없는 것을 뽑아, AI가 엄격한 기준으로 표제의 뜻을 풀어 주는 구절이라고 본 것만
+            남기고 표제를 기본형으로 고친 것(CC BY-NC-SA 4.0). AI 판정이라 인용 전에 원문을
+            확인해야 합니다. 같은 곳(같은 말·같은 문단)은 한
             번만 보여 주고, 글은 원문 그대로입니다. 방식은 Digital Pāli Reader의
             &ldquo;Aṭṭhakathā Terms&rdquo;·&ldquo;Ṭīkā Terms&rdquo;와 같습니다.
           </p>

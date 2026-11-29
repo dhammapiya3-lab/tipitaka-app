@@ -565,10 +565,10 @@ function AttSection({ hits }: { hits: AttHit[] }) {
         모았습니다. 이 사이트에 있는 경의 주석서·복주석서는 그 문단으로 갈 수
         있고, 율장·논장·청정도론 등 아직 이 사이트에 없는 책은 CST Bold
         Definitions(Digital Pāḷi Dictionary, Bodhirasa Bhikkhu)에서 가져와 책·장
-        이름을 붙였습니다. 「자체 추출(AI 검토)」 표시는 빠알리 용어집
-        (dhammapiya3-lab/pali-glossary)이 「…ti」 꼴을 규칙으로 뽑고 AI가 풀이가
-        맞다고 본 것이라 틀린 것이 있을 수 있습니다. 겹치는 곳은 한 번만 보여
-        줍니다. 글은 원문 그대로입니다.
+        이름을 붙였습니다. 「자체 추출(AI 엄격 검토)」 표시는 빠알리 용어집
+        (dhammapiya3-lab/pali-glossary)이 두 자료에 없는 풀이를 뽑아 AI가 엄격한
+        기준으로 고른 것이라, 인용 전에 원문을 확인하세요. 겹치는 곳은 한 번만
+        보여 줍니다. 글은 원문 그대로입니다.
       </p>
     </section>
   );
