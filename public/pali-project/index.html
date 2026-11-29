@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>고요한소리 빠알리 사전 프로젝트</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,600;1,400&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Sans+Myanmar:wght@400;600&display=swap">
+<style>
+/* Layout: sticky letter rail on top, one long ledger of headwords below, like a palm-leaf index */
+:root{
+  --bg:#f6f5f0; --panel:#ffffff; --fg:#22231f; --muted:#6b6c63; --line:#dedcd2;
+  --accent:#8a5a14; --accent-soft:#f1e6d2; --chip:#ecebe3; --ko:#2f6b5a;
+  --pali:"Noto Serif",Georgia,"Times New Roman",serif;
+  --ui:"Noto Sans KR",system-ui,-apple-system,"Malgun Gothic",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#171814; --panel:#1f201b; --fg:#e9e7de; --muted:#a3a295; --line:#34352d;
+  --accent:#e0b06a; --accent-soft:#3a2f1e; --chip:#2a2b24; --ko:#7cc4ad; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#171814; --panel:#1f201b; --fg:#e9e7de; --muted:#a3a295; --line:#34352d;
+  --accent:#e0b06a; --accent-soft:#3a2f1e; --chip:#2a2b24; --ko:#7cc4ad; color-scheme:dark}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--ui);font-size:15px;line-height:1.55}
+.wrap{max-width:1100px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{padding-block:28px 12px}
+h1{font-size:1.55rem;margin:0 0 4px;text-wrap:balance;font-weight:700}
+h1 i{font-family:var(--pali);font-weight:400}
+.lead{margin:0 0 14px;color:var(--muted)}
+.src{color:var(--muted);font-size:.82rem;margin:8px 0 0}
+.dicts{display:flex;flex-wrap:wrap;gap:8px}
+.dicts button{font:inherit;font-size:.92rem;padding:8px 14px;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:8px;cursor:pointer;display:flex;gap:8px;align-items:baseline}
+.dicts button small{color:var(--muted);font-size:.75rem;font-variant-numeric:tabular-nums}
+.dicts button[aria-selected="true"]{border-color:var(--accent);box-shadow:inset 0 -3px 0 var(--accent);font-weight:700}
+.dicts button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.rail .wrap{padding-block:10px;display:flex;flex-direction:column;gap:10px}
+.letters{display:flex;flex-wrap:wrap;gap:6px}
+.letters button{font-family:var(--pali);font-size:1.05rem;min-width:2.6em;padding:4px 8px;border:1px solid var(--line);background:var(--chip);color:var(--fg);border-radius:6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;line-height:1.2}
+.letters button small{font-family:var(--ui);font-size:.68rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.letters button:hover{border-color:var(--accent)}
+.letters button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.letters button[aria-pressed="true"] small{color:var(--bg)}
+.letters button:disabled{opacity:.35;cursor:default}
+.letters button:focus-visible,.tools input:focus-visible,.tools label:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.tools{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;font-size:.88rem}
+.tools input[type=search]{flex:1 1 220px;min-width:0;font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--fg)}
+.tools label{display:flex;gap:6px;align-items:center;color:var(--muted);cursor:pointer}
+.count{color:var(--muted);font-variant-numeric:tabular-nums}
+main{padding-block:14px 40px}
+.tablebox{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;min-width:640px}
+th,td{text-align:left;vertical-align:top;padding:8px 12px;border-bottom:1px solid var(--line)}
+th{font-size:.75rem;letter-spacing:.04em;color:var(--muted);font-weight:500;background:var(--panel);position:sticky;top:0}
+tr:last-child td{border-bottom:0}
+td.no{color:var(--muted);font-variant-numeric:tabular-nums;width:4.5em;font-size:.8rem}
+td.hw{font-family:var(--pali);font-weight:600;font-size:1.05rem;white-space:nowrap}
+td.hw sup{font-weight:400;color:var(--accent);font-size:.7em;margin-right:1px}
+td.gram{font-family:var(--pali);font-style:italic;color:var(--muted);font-size:.9rem;max-width:12em}
+td.mean{font-family:var(--pali);min-width:0}
+.etym{display:block;color:var(--muted);font-size:.82rem;font-style:normal}
+.subs{display:block;margin-top:4px;font-size:.82rem;color:var(--muted)}
+.subs b{font-weight:500;color:var(--accent);font-family:var(--ui);font-size:.72rem;margin-right:4px}
+mark{background:var(--accent-soft);color:inherit;border-radius:2px}
+.empty{padding:40px 16px;text-align:center;color:var(--muted)}
+footer{color:var(--muted);font-size:.8rem;padding-block:0 32px}
+.views{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;width:max-content;max-width:100%;margin-bottom:12px}
+.views button{font:inherit;font-size:.92rem;padding:8px 16px;border:0;background:var(--panel);color:var(--muted);cursor:pointer}
+.views button+button{border-left:1px solid var(--line)}
+.views button[aria-selected="true"]{background:var(--accent);color:var(--bg);font-weight:700}
+.views button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.cards{display:flex;flex-direction:column;gap:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 16px;display:grid;grid-template-columns:minmax(9em,14em) 1fr;gap:6px 18px}
+.card h3{margin:0;font-family:var(--pali);font-size:1.12rem;font-weight:600;min-width:0;overflow-wrap:anywhere}
+.card h3 small{display:block;font-family:var(--ui);font-weight:400;color:var(--muted);font-size:.72rem;margin-top:2px}
+.senses{display:flex;flex-direction:column;gap:6px;min-width:0}
+.sense{display:grid;grid-template-columns:4.6em 1fr;gap:10px;font-family:var(--pali);min-width:0}
+.sense .tag{font-family:var(--ui);font-size:.72rem;font-weight:700;color:var(--accent);padding-top:3px;letter-spacing:.02em}
+.sense .tag.ko{color:var(--ko)}
+.sense .tag.none{color:var(--muted);font-weight:400}
+.sense .txt{min-width:0;overflow-wrap:anywhere}
+.sense .txt i{color:var(--muted);font-size:.88rem;margin-right:4px}
+.sense .txt sup{color:var(--accent);font-size:.68em;margin-right:2px}
+.sense .txt span{display:block}
+.sense.absent .txt{color:var(--muted);font-family:var(--ui);font-size:.82rem}
+.ko-row{border-top:1px dashed var(--line);padding-top:6px;margin-top:2px}
+.jump{font:inherit;font-family:var(--pali);font-weight:600;color:var(--accent);background:none;border:0;border-bottom:1px dashed var(--accent);padding:0;cursor:pointer}
+.card.ptr{background:transparent;border-style:dashed}
+.sense .txt .subs{display:block;margin-top:2px;font-size:.82rem;color:var(--muted)}
+abbr.ab{text-decoration:underline dotted;text-underline-offset:3px;cursor:help}
+.letters button.allbtn{font-family:var(--ui);font-size:.85rem;font-weight:700}
+section.abbr{margin-bottom:22px}
+section.abbr h2{font-size:1.05rem;margin:0 0 8px}
+.my,.sense .txt,td.mean,td.gram{font-family:var(--pali),"Noto Sans Myanmar",sans-serif}
+.more{display:flex;justify-content:center;padding:16px}
+.more button{font:inherit;padding:8px 18px;border:1px solid var(--accent);background:transparent;color:var(--accent);border-radius:8px;cursor:pointer}
+@media (max-width:640px){.card{grid-template-columns:1fr}}
+.pg{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:4px}
+.pgref{text-decoration:none;display:inline-block;font:inherit;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.74rem;color:var(--accent);background:var(--accent-soft);border:1px solid transparent;border-radius:4px;padding:1px 7px;cursor:pointer;line-height:1.6}
+.pgref:hover,.pgref:focus-visible{border-color:var(--accent);outline:none}
+.sense .txt .pg{display:flex}
+#scan{position:fixed;top:0;right:0;bottom:0;width:min(620px,100vw);z-index:30;background:var(--panel);border-left:1px solid var(--line);box-shadow:-8px 0 24px rgba(0,0,0,.12);display:flex;flex-direction:column}
+#scan .bar{display:flex;align-items:center;gap:8px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top,0px));border-bottom:1px solid var(--line)}
+#scan .bar .ref{flex:1;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.85rem;color:var(--muted);min-width:0}
+#scan .bar button,#scan .bar a{font:inherit;font-size:.9rem;min-width:36px;height:34px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);cursor:pointer;text-decoration:none;padding:0 8px}
+#scan .bar button:focus-visible,#scan .bar a:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+#scan .pic{flex:1;overflow:auto;background:#fff;display:flex;justify-content:center;align-items:flex-start}
+#scan .pic img{width:100%;height:auto;display:block}
+#scan .pic .empty{color:#555}
+#scan .credit{font-size:.72rem;color:var(--muted);padding:8px 12px;padding-bottom:max(8px,env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
+#scan .credit a{color:inherit}
+</style>
+</head>
+<body>
+
+<header class="wrap">
+  <h1>고요한소리 빠알리 사전 프로젝트</h1>
+  <p class="lead">빠알리–한글 사전을 만들기 위한 표제어 작업장입니다. 사전마다 따로 보거나, 모든 사전의 뜻을 한 표제어 아래 모아 비교할 수 있습니다.</p>
+  <div class="views" role="tablist" aria-label="보기 고르기"><button type="button" role="tab" id="vAll">합쳐서 비교</button><button type="button" role="tab" id="vDict">사전별로 보기</button><button type="button" role="tab" id="vAbbr">약어 풀이</button></div>
+  <div class="dicts" id="dicts" role="tablist" aria-label="사전 고르기"></div>
+  <p class="src" id="src"></p>
+</header>
+
+<div class="rail">
+  <div class="wrap">
+    <div class="letters" id="letters" role="toolbar" aria-label="첫 글자 고르기"></div>
+    <div class="tools">
+      <input type="search" id="q" placeholder="전체 표제어에서 찾기 (낱말 앞부분 두 글자 이상)" aria-label="찾기">
+      <label><input type="checkbox" id="showSubs"> 딸린 낱말 보기</label>
+      <label><input type="checkbox" id="showEtym"> 어원 보기</label>
+      <span class="count" id="count"></span>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div id="abbrBox" hidden></div>
+  <div class="cards" id="cards" hidden></div>
+  <div class="tablebox" id="tablebox">
+    <table>
+      <thead><tr><th>순번</th><th>표제어</th><th>품사</th><th id="meanHead">뜻 (첫 줄)</th></tr></thead>
+      <tbody id="rows"><tr><td colspan="4" class="empty">표제어를 불러오는 중…</td></tr></tbody>
+    </table>
+  </div>
+  <div class="more" id="more" hidden><button type="button" id="moreBtn">더 보기</button></div>
+</main>
+<aside id="scan" hidden aria-label="미얀마 삼장 사전 원본 쪽">
+  <div class="bar"><span class="ref" id="scanRef"></span><button type="button" id="scanPrev" aria-label="앞쪽">‹</button><button type="button" id="scanNext" aria-label="뒤쪽">›</button><a id="scanLink" target="_blank" rel="noopener" title="abhidhana 사이트에서 이 쪽 열기">↗</a><button type="button" id="scanClose" aria-label="닫기">✕</button></div>
+  <div class="pic" id="scanPic"></div>
+  <div class="credit">원본 쪽 사진: <i>Tipiṭaka Pāḷi-Myanmā Abhidhāna</i> — digitised, IEBH / BTHAR (<a href="https://github.com/bthar-mx/tipitaka-abhidhana" target="_blank" rel="noopener">github.com/bthar-mx/tipitaka-abhidhana</a>). 사전 본문과 스캔 사진의 권리는 편찬한 스님들과 미얀마 종교부, 스캔한 분들께 있습니다.</div>
+</aside>
+<footer class="wrap">표제어는 빠알리 자모 순(a ā i ī u ū e o k kh g gh ṅ c ch j jh ñ ṭ ṭh ḍ ḍh ṇ t th d dh n p ph b bh m y r l v s h ḷ)으로 놓았습니다. 품사와 짧은 뜻은 사전 본문에서 기계로 잘라 낸 것이라 어색한 곳이 있을 수 있습니다. 2026-11-28 작성.</footer>
+
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const PAGE=300;
+  const cache={}; let meta=null, dicts=[], view='dict', dict=null, cur=null, data=[], list=[], shown=0, ABBR={}, searchSeq=0, letterData=[], allQueue=[], browseAll=false;
+  const AB={};  // dictId -> Map(norm -> [abbr, ko, en])
+  const nab=t=>t.replace(/\s+/g,' ').trim().toLowerCase();
+  function gramHtml(did,gram){
+    const mp=AB[did]; if(!gram) return '';
+    if(!mp) return esc(gram);
+    return gram.split(/([\s,;()\[\]=&၊]+)/).map(tok=>{
+      if(!tok||/^[\s,;()\[\]=&၊]+$/.test(tok)) return esc(tok);
+      const h=mp.get(nab(tok))||mp.get(nab(tok.replace(/\.$/,'')))||mp.get(nab(tok+'.'));
+      return h?'<abbr class="ab" title="'+esc(h[1]+(h[2]&&h[2]!=='?'?' — '+h[2]:''))+'">'+esc(tok)+'</abbr>':esc(tok);
+    }).join('');
+  }
+  function srcOf(item){return item}
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const fold=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+  const fail='목록을 불러오지 못했습니다. 페이지를 새로 고쳐 보세요.';
+  function hi(text,q){
+    if(!q) return esc(text);
+    const i=fold(text).indexOf(q);
+    if(i<0) return esc(text);
+    return esc(text.slice(0,i))+'<mark>'+esc(text.slice(i,i+q.length))+'</mark>'+esc(text.slice(i+q.length));
+  }
+  function store(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  function load(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function msg(t){
+    if(view==='abbr') return;
+    if(view==='all'){$('cards').innerHTML='<div class="empty">'+t+'</div>'}
+    else{$('rows').innerHTML='<tr><td colspan="4" class="empty">'+t+'</td></tr>'}
+    $('more').hidden=true;
+  }
+
+  function rowHtml(r,q,subs,etym){
+    const [no,num,hw,gram,et,mean,keys]=r;
+    return '<tr><td class="no">'+no+'</td><td class="hw">'+(num?'<sup>'+esc(num)+'</sup>':'')+hi(hw,q)+'</td><td class="gram">'+gramHtml(dict.id,gram)+'</td><td class="mean">'+hi(mean,q)
+      +(etym&&et?'<span class="etym">'+esc(et)+'</span>':'')
+      +(subs&&keys.length?'<span class="subs"><b>딸린 낱말 '+keys.length+'</b>'+keys.map(k=>hi(k,q)).join(' · ')+'</span>':'')
+      +(dict.id==='mm'?refHtml(r[7]):'')
+      +'</td></tr>';
+  }
+  function cardHtml(g,q){
+    if(g[1]===null) return '<article class="card ptr"><h3>'+hi(g[0],q)+'<small>딸린 낱말</small></h3><div class="senses"><div class="sense"><span class="tag">'+esc(g[4])+'</span><span class="txt"><span>'+esc(g[4])+' 사전의 <button type="button" class="jump" data-slug="'+esc(g[3])+'" data-hw="'+esc(g[2])+'">'+esc(g[2])+'</button> 항목 안에 들어 있습니다.</span></span></div></div></article>';
+    const [hw,m]=g;
+    const n=Object.keys(m).length;
+    let out='<article class="card"><h3>'+hi(hw,q)+'<small>사전 '+n+'곳</small></h3><div class="senses">';
+    for(const d of dicts){
+      const items=m[d.id];
+      if(d.lang==='한국어') continue;
+      out+=senseHtml(d,items,q,false);
+    }
+    const ko=dicts.filter(d=>d.lang==='한국어');
+    ko.forEach((d,i)=>{out+=senseHtml(d,m[d.id],q,i===0)});
+    out+='<div class="sense absent"><span class="tag none">번역어</span><span class="txt">고요한소리 한글 번역어 칸 · 여러 분의 번역어를 나란히 적어 대조하게 됩니다 (준비 중)</span></div>';
+    return out+'</div></article>';
+  }
+  let MMV={}; const IMG='https://abhidhana-img.buddha-dhamma.net/', SITE='https://abhidhana.buddha-dhamma.net/v/';
+  const vn=b=>(MMV[b]&&MMV[b].n)||String(+b||b);
+  const printed=(b,p)=>{const v=MMV[b];if(!v||v.off==null)return 0;const q=p-v.off;return q>0?q:0};
+  const refText=(b,p,ip)=>'vol. '+vn(b)+(ip?' · p. '+ip:'')+' · PDF p. '+p;
+  function refHtml(refs){
+    if(!refs||!refs.length) return '';
+    return '<span class="pg">'+refs.map(([b,p,ip])=>'<button type="button" class="pgref" data-b="'+b+'" data-p="'+p+'" data-ip="'+ip+'" title="원본 쪽 사진 보기">'+refText(b,p,ip)+'</button>').join('')+'</span>';
+  }
+  let scanB=null, scanP=0;
+  function showScan(b,p,ip){
+    const v=MMV[b]; if(v) p=Math.max(1,Math.min(v.pages,p));
+    scanB=b; scanP=p; ip=ip||printed(b,p);
+    $('scanRef').textContent=refText(b,p,ip);
+    $('scanLink').href=SITE+b+'/'+p;
+    const src=IMG+b+'/'+String(p).padStart(4,'0')+'.webp';
+    $('scanPic').innerHTML='<p class="empty">원본 쪽을 불러오는 중…</p>';
+    const img=new Image(); img.alt='제'+vn(b)+'권 PDF '+p+'쪽 원본';
+    img.onload=()=>{if(scanB===b&&scanP===p){$('scanPic').innerHTML='';$('scanPic').appendChild(img);$('scanPic').scrollTop=0}};
+    img.onerror=()=>{if(scanB===b&&scanP===p) $('scanPic').innerHTML='<p class="empty">원본 사진을 이 화면에 불러오지 못했습니다.<br>위의 ↗ 단추를 누르면 abhidhana 사이트에서 이 쪽을 볼 수 있습니다.</p>'};
+    img.src=src;
+    $('scan').hidden=false;
+  }
+  
+  document.addEventListener('click',e=>{const b=e.target.closest('.pgref');if(b) showScan(b.dataset.b,+b.dataset.p,+b.dataset.ip)});
+  $('scanPrev').addEventListener('click',()=>showScan(scanB,scanP-1));
+  $('scanNext').addEventListener('click',()=>showScan(scanB,scanP+1));
+  $('scanClose').addEventListener('click',()=>{$('scan').hidden=true});
+  document.addEventListener('keydown',e=>{if($('scan').hidden)return;if(e.key==='Escape')$('scan').hidden=true;else if(e.key==='ArrowLeft'&&e.target.tagName!=='INPUT')showScan(scanB,scanP-1);else if(e.key==='ArrowRight'&&e.target.tagName!=='INPUT')showScan(scanB,scanP+1)});
+  fetch('data/mmvols.json').then(r=>r.json()).then(v=>{MMV=v}).catch(()=>{});
+  function senseHtml(d,items,q,first){
+    const cls='sense'+(first?' ko-row':'')+(items?'':' absent');
+    const tag='<span class="tag'+(d.lang==='한국어'?' ko':'')+(items?'':' none')+'">'+esc(d.short)+'</span>';
+    if(!items) return '<div class="'+cls+'">'+tag+'<span class="txt">이 사전에는 없음</span></div>';
+    return '<div class="'+cls+'">'+tag+'<span class="txt">'+items.map(([num,h,gram,mean,keys,refs])=>{const ks=q&&keys?keys.filter(k=>fold(k).includes(q)):[];return '<span>'+(num?'<sup>'+esc(num)+'</sup>':'')+(gram?'<i>'+gramHtml(d.id,gram)+'</i>':'')+hi(mean,q)+(ks.length?'<span class="subs"><b>딸린 낱말</b>'+ks.slice(0,12).map(k=>hi(k,q)).join(' · ')+(ks.length>12?' …':'')+'</span>':'')+(d.id==='mm'?refHtml(refs):'')+'</span>'}).join('')+'</span></div>';
+  }
+  function filter(){
+    const q=fold($('q').value.trim());
+    if(!q) return [data,q];
+    const rank=h=>{const f=fold(h);return f===q?0:f.startsWith(q)?1:f.includes(q)?2:3};
+    if(q){
+      const ok=w=>fold(w).startsWith(q);
+      const hits=view==='all'
+        ?data.filter(g=>g[1]!==null&&(ok(g[0])||Object.values(g[1]).some(a=>a.some(x=>x[4]&&x[4].some(ok)))))
+        :data.filter(r=>ok(r[2])||r[6].some(ok));
+      const hwOf=view==='all'?g=>g[0]:r=>r[2];
+      return [hits.map((x,i)=>[rank(hwOf(x)),fold(hwOf(x)).length,i,x]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]||a[2]-b[2]).map(x=>x[3]),q];
+    }
+    const hits=view==='all'
+      ?data.filter(g=>fold(g[0]).includes(q)||(g[1]!==null&&Object.values(g[1]).some(a=>a.some(x=>fold(x[3]).includes(q)||(x[4]&&x[4].some(k=>fold(k).includes(q)))))))
+      :data.filter(r=>fold(r[2]).includes(q)||fold(r[5]).includes(q)||r[6].some(k=>fold(k).includes(q)));
+    const hwOf=view==='all'?g=>g[0]:r=>r[2];
+    return [hits.map((x,i)=>[rank(hwOf(x)),i,x]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(x=>x[2]),q];
+  }
+  async function render(){
+    if(view==='abbr') return;
+    const q0=fold($('q').value.trim()); const my=++searchSeq;
+    browseAll=false;
+    if(!q0&&cur==='*'){
+      browseAll=true; data=[]; list=[]; shown=0;
+      allQueue=lettersOf().filter(l=>l[2]>0).map(l=>l[1]);
+      $('count').textContent='모든 글자 '+(view==='all'?meta.all.count:dict.count).toLocaleString()+'개';
+      if(view==='all') $('cards').innerHTML=''; else $('rows').innerHTML='';
+      await more(); return;
+    }
+    if(!q0){data=letterData;}
+    else{
+      const q=q0;
+      if(q.length<2){list=[];$('count').textContent='';msg('찾을 낱말의 앞부분을 두 글자 이상 넣어 주세요. 모든 글자의 표제어와 딸린 낱말에서 한꺼번에 찾습니다.');return}
+      msg('모든 글자에서 찾는 중…');
+      const key=view==='all'?'all':dict.id;
+      try{
+        if(!cache[key+'/index']) cache[key+'/index']=await (await fetch('data/'+key+'/index.json')).json();
+        const idx=cache[key+'/index'];
+        const slugs=Object.keys(idx).filter(s=>('\n'+idx[s]).includes('\n'+q));
+        if(slugs.length>12){ if(my===searchSeq){$('count').textContent='';msg('찾는 낱말이 너무 많습니다 ('+slugs.length+'개 글자). 조금 더 길게 넣어 주세요.')} return}
+        const parts=await Promise.all(slugs.map(async s=>{const k=key+'/'+s;if(!cache[k]) cache[k]=await (await fetch('data/'+k+'.json')).json();return cache[k]}));
+        if(my!==searchSeq) return;
+        data=[].concat(...parts);
+      }catch(e){msg(fail);return}
+    }
+    if(my!==searchSeq) return;
+    const [l0,q]=filter(); const l=q?l0:l0.filter(g=>g[1]!==null); list=l; shown=0;
+    const total=view==='all'?data.filter(g=>g[1]!==null).length:data.length;
+    $('count').textContent=q?'전체에서 '+list.length.toLocaleString()+'개 찾음':total.toLocaleString()+'개';
+    if(!list.length){msg(q?'모든 글자에서 찾아보았지만 이 낱말로 시작하는 표제어가 없습니다.':'이 글자에는 표제어가 없습니다.');return}
+    if(view==='all') $('cards').innerHTML=''; else $('rows').innerHTML='';
+    more();
+  }
+  async function more(){
+    const q=fold($('q').value.trim()), subs=$('showSubs').checked, etym=$('showEtym').checked;
+    if(browseAll){
+      const my=searchSeq, key=view==='all'?'all':dict.id;
+      while(list.length<shown+PAGE&&allQueue.length){
+        const k=key+'/'+allQueue[0];
+        try{ if(!cache[k]) cache[k]=await (await fetch('data/'+k+'.json')).json(); }catch(e){msg(fail);return}
+        if(my!==searchSeq||!browseAll) return;
+        allQueue.shift(); for(const x of cache[k]) if(view!=='all'||x[1]!==null) list.push(x);
+      }
+    }
+    const part=list.slice(shown,shown+PAGE); shown+=part.length;
+    if(view==='all') $('cards').insertAdjacentHTML('beforeend',part.map(g=>cardHtml(g,q)).join(''));
+    else $('rows').insertAdjacentHTML('beforeend',part.map(r=>rowHtml(r,q,subs,etym)).join(''));
+    const left=browseAll&&allQueue.length;
+    $('more').hidden=shown>=list.length&&!left;
+    $('moreBtn').textContent=browseAll?'더 보기 ('+shown.toLocaleString()+' / '+(view==='all'?meta.all.count:dict.count).toLocaleString()+')':'더 보기 ('+shown.toLocaleString()+' / '+list.length.toLocaleString()+')';
+  }
+  function lettersOf(){return view==='all'?meta.all.letters:dict.letters}
+  function drawAbbr(){
+    $('abbrBox').innerHTML='<p class="lead">사전마다 품사와 문법을 줄여 적은 말이 다릅니다. 표제어 화면에서 점선이 그어진 약어에 마우스를 올리면 이 풀이가 짧게 뜹니다.</p>'+dicts.map(d=>{
+      const rows=ABBR[d.id]||[]; if(!rows.length) return '';
+      return '<section class="abbr"><h2>'+esc(d.name)+'</h2><div class="tablebox"><table><thead><tr><th>약어</th><th>뜻</th><th>원어</th></tr></thead><tbody>'+rows.map(([a,k,e])=>'<tr><td class="hw">'+esc(a)+'</td><td>'+esc(k)+'</td><td class="gram">'+esc(e==='?'?'':e)+'</td></tr>').join('')+'</tbody></table></div></section>';
+    }).join('');
+  }
+  function drawChrome(){
+    $('vDict').setAttribute('aria-selected',view==='dict');$('vAll').setAttribute('aria-selected',view==='all');$('vAbbr').setAttribute('aria-selected',view==='abbr');
+    const ab=view==='abbr';
+    $('abbrBox').hidden=!ab; document.querySelector('.rail').hidden=ab; $('src').hidden=ab;
+    if(ab){$('dicts').hidden=true;$('cards').hidden=true;$('tablebox').hidden=true;$('more').hidden=true;drawAbbr();return}
+    $('dicts').hidden=view==='all';
+    $('cards').hidden=view!=='all';$('tablebox').hidden=view==='all';
+    document.querySelectorAll('.tools label').forEach(l=>l.hidden=view==='all');
+    document.querySelectorAll('#dicts button').forEach(b=>b.setAttribute('aria-selected',dict&&b.dataset.id===dict.id?'true':'false'));
+    if(view==='all'){
+      $('src').textContent='모든 사전의 표제어 '+meta.all.count.toLocaleString()+'개를 철자가 같은 것끼리 묶었습니다. '+Object.keys(meta.all.overlap).filter(k=>k>1).sort((x,y)=>y-x).map(k=>k+'개 사전에 함께 있는 표제어 '+meta.all.overlap[k].toLocaleString()+'개').join(', ')+'. 출처: '+dicts.map(d=>d.short+' ('+d.license+')').join(' · ');
+    }else{
+      $('src').textContent=dict.source+' · '+dict.license+(dict.id==='mm'?' · 쪽 정보(권·쪽·PDF 쪽)와 원본 쪽 사진: Tipiṭaka Pāḷi-Myanmā Abhidhāna — digitised, IEBH / BTHAR (쪽 정보 CC BY-SA 4.0)':'');
+      $('meanHead').textContent=dict.lang+' 뜻 (첫 줄)';
+    }
+    $('letters').innerHTML='<button type="button" data-slug="*" class="allbtn">전체<small>모든 글자</small></button>'+lettersOf().filter(l=>l[0]!=='ṃ').map(([l,s,n])=>'<button type="button" data-slug="'+s+'"'+(n?'':' disabled title="이 글자로 시작하는 표제어가 없습니다"')+'>'+esc(l)+'<small>'+n.toLocaleString()+'</small></button>').join('');
+  }
+  async function go(v,id,slug){
+    view=v==='all'?'all':v==='abbr'?'abbr':'dict';
+    if(view==='dict') dict=dicts.find(d=>d.id===id)||dict||dicts[0];
+    drawChrome();
+    if(view==='abbr'){if(location.hash!=='#abbr') history.replaceState(null,'','#abbr');return}
+    const L=lettersOf(); const pickL=(slug==='*'||slug==='all')?['*','*',1]:L.find(l=>l[1]===slug&&l[2]>0)||L.find(l=>l[1]===cur&&l[2]>0)||L.find(l=>l[2]>0);
+    cur=pickL[1];
+    document.querySelectorAll('#letters button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.slug===cur?'true':'false'));
+    const h=(view==='all'?'all':dict.id)+'-'+(cur==='*'?'all':cur); if(location.hash.slice(1)!==h) history.replaceState(null,'','#'+h);
+    if(cur==='*'){letterData=[];render();return}
+    msg('불러오는 중…');
+    try{
+      const k=(view==='all'?'all':dict.id)+'/'+cur;
+      if(!cache[k]) cache[k]=await (await fetch('data/'+k+'.json')).json();
+      letterData=cache[k]; render();
+    }catch(e){msg(fail)}
+  }
+  function fromHash(){const h=location.hash.slice(1);const i=h.indexOf('-');return i>0?[h.slice(0,i),h.slice(i+1)]:[h||null,null]}
+  function nav(target,slug,clear){if(clear) $('q').value=''; if(target==='all') go('all',null,slug); else if(target==='abbr') go('abbr'); else go('dict',target,slug)}
+  ['showSubs','showEtym'].forEach(id=>{$(id).checked=load('pp-'+id)==='1';$(id).addEventListener('change',()=>{store('pp-'+id,$(id).checked?'1':'0');render()})});
+  let t; $('q').addEventListener('input',()=>{clearTimeout(t);t=setTimeout(render,200)});
+  $('moreBtn').addEventListener('click',more);
+  $('cards').addEventListener('click',e=>{const b=e.target.closest('.jump');if(!b)return;go('all',null,b.dataset.slug).then(()=>{$('q').value=b.dataset.hw;render();window.scrollTo(0,0)})});
+  window.addEventListener('hashchange',()=>{const [d,s]=fromHash();const curKey=view==='all'?'all':dict&&dict.id;if(d!==curKey||(s==='all'?'*':s)!==cur) nav(d,s)});
+  fetch('data/abbr.json').then(r=>r.json()).then(a=>{ABBR=a;for(const k in a){AB[k]=new Map(a[k].map(x=>[nab(x[0]),x]))};if(view==='abbr')drawAbbr();else if(data.length)render()}).catch(()=>{});
+  fetch('data/dicts.json').then(r=>r.json()).then(m=>{
+    meta=m; dicts=m.dicts;
+    $('dicts').innerHTML=dicts.map(d=>'<button type="button" role="tab" data-id="'+d.id+'">'+esc(d.name)+'<small>'+d.count.toLocaleString()+'</small></button>').join('');
+    $('dicts').addEventListener('click',e=>{const b=e.target.closest('button');if(b) nav(b.dataset.id,cur)});
+    $('letters').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled) nav(view==='all'?'all':dict.id,b.dataset.slug,true)});
+    $('vDict').addEventListener('click',()=>nav(dict?dict.id:dicts[0].id,cur));
+    $('vAll').addEventListener('click',()=>nav('all',cur));
+    $('vAbbr').addEventListener('click',()=>nav('abbr'));
+    const [d,s]=fromHash(); nav(d||'all',s||'a');
+  }).catch(()=>msg(fail));
+})();
+</script>
+</body>
+</html>
