@@ -427,16 +427,17 @@ export default function AboutPage() {
           </p>
           <p>
             <span lang="pi" className="font-semibold text-foreground">
-              주석서 풀이 (Aṭṭhakathā·Ṭīkā)
+              주석서 풀이 (Aṭṭhakathā·Ṭīkā · CST Bold Definitions)
             </span>{" "}
-            — 주석서·복주석서가 풀이하는 말(원문에 굵게 찍힌 표제어, 보통
-            &ldquo;~ti&rdquo; 앞)을 모아 낱말로 찾게 한 것입니다. 찾으면 그 말을
-            풀이한 줄이 원문 그대로 나오고, 누르면 그 주석 문단으로 갑니다. 자료:
-            이 사이트에 있는 VRI 제6차 결집본의 경전 주석서·복주석서 원문에서 직접
-            뽑았습니다(약 20만 7천 곳, 서로 다른 말 약 13만 개). 이용 조건은 VRI
-            원문과 같습니다. 방식은 Digital Pāli Reader(DPR)의
-            &ldquo;Aṭṭhakathā Terms&rdquo;·&ldquo;Ṭīkā Terms&rdquo;를 본떴으며,
-            DPR의 자료는 쓰지 않았습니다.
+            — 주석서·복주석서 등이 풀이하는 말(원문에 굵게 찍힌 표제어, 보통
+            &ldquo;~ti&rdquo; 앞)을 모아 낱말로 찾게 한 것입니다. 두 자료를 합쳤습니다.
+            (1) 이 사이트에 있는 VRI 제6차 결집본 경전 주석서·복주석서 원문에서 직접 뽑은
+            것 — 누르면 그 주석 문단으로 갑니다. (2) CST Bold Definitions — Digital Pāḷi
+            Dictionary 프로젝트(Bodhirasa Bhikkhu)가 CST 전체에서 뽑은 자료(2026-10-04,
+            369,147곳; 저장소에 라이선스 파일은 없고 내용은 VRI 원문)로, 율장·논장·청정도론
+            등 이 사이트에 아직 없는 책까지 들어 있습니다. 같은 곳(같은 말·같은 문단)은 한
+            번만 보여 주고, 글은 원문 그대로입니다. 방식은 Digital Pāli Reader의
+            &ldquo;Aṭṭhakathā Terms&rdquo;·&ldquo;Ṭīkā Terms&rdquo;와 같습니다.
           </p>
         </CardContent>
       </Card>

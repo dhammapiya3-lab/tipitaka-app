@@ -510,20 +510,32 @@ export interface WordLookup extends Record<PlainDictionaryId, PlainEntry[]> {
   att: AttHit[];
 }
 
-/** 주석서·복주석서에서 낱말을 굵은 표제어로 풀이한 곳 하나 */
+/** 주석서·복주석서 등에서 낱말을 굵은 표제어로 풀이한 곳 하나 (scripts/build-att-terms.ts) */
 export interface AttHit {
   term: string;
-  suttaId: string;
-  layer: "attha" | "tika";
-  para: number;
-  /** 그 줄 원문 그대로 (<b> 표시 포함) */
+  /** 이 사이트의 경 — 없으면 null (이 사이트에 아직 없는 책: source 에 책·장 이름) */
+  suttaId: string | null;
+  /** attha·tika: 주석서·복주석서 / mula: 본문 / other: 그 밖의 책 (청정도론·문법서 등) */
+  layer: "attha" | "tika" | "mula" | "other";
+  /** 이 사이트 주석 문단 번호 — 없으면 null (앞·끝 부분이나 다른 책) */
+  para: number | null;
+  /** 그 글 원문 그대로 (<b> 표시 포함) */
   line: string;
+  /** 이 사이트에 없는 책일 때 책 · 장 · 소제목 */
+  source: string | null;
+  /** CST Bold Definitions 에서 온 것인지 */
+  fromCst: boolean;
 }
 
 const attShardSchema = z.object({
   l: z.array(z.string()),
-  k: z.record(z.string(), z.array(z.tuple([z.string(), z.string(), z.number(), z.number(), z.number()]))),
+  s: z.array(z.string()).default([]),
+  k: z.record(
+    z.string(),
+    z.array(z.tuple([z.string(), z.string(), z.number(), z.number(), z.number(), z.number()])),
+  ),
 });
+const ATT_LAYER = ["attha", "tika", "attha", "tika", "mula", "other"] as const;
 const attShardCache = new Map<number, Promise<z.infer<typeof attShardSchema>>>();
 
 /** 주석서 풀이 찾기 — 찾을 말들(형태·기본형)의 열쇠로 조각을 받아 모은다. 같은 곳은 한 번만 */
@@ -539,12 +551,20 @@ export async function fetchAttHits(words: string[]): Promise<AttHit[]> {
       shard.catch(() => attShardCache.delete(n));
       attShardCache.set(n, shard);
     }
-    const { l, k } = await shard;
-    for (const [term, suttaId, layer, para, li] of k[key] ?? []) {
+    const { l, s, k } = await shard;
+    for (const [term, suttaId, layer, para, li, si] of k[key] ?? []) {
       const id = `${suttaId}/${layer}/${para}/${li}/${term}`;
       if (seen.has(id)) continue;
       seen.add(id);
-      out.push({ term, suttaId, layer: layer === 0 ? "attha" : "tika", para, line: l[li] ?? "" });
+      out.push({
+        term,
+        suttaId: suttaId || null,
+        layer: ATT_LAYER[layer] ?? "other",
+        para: para >= 0 ? para : null,
+        line: l[li] ?? "",
+        source: si >= 0 ? (s[si] ?? null) : null,
+        fromCst: layer >= 2,
+      });
     }
   }
   return out;

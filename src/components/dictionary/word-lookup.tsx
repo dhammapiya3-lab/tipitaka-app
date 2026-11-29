@@ -396,48 +396,70 @@ function ResolvedNote({
 /** 주석서 풀이 — 주석서·복주석서에서 이 말을 굵은 표제어로 풀이한 줄들 (원문 그대로) */
 const ATT_PAGE = 20;
 function AttSection({ hits }: { hits: AttHit[] }) {
-  const [layer, setLayer] = useState<"all" | "attha" | "tika">("all");
+  type Filter = "all" | "attha" | "tika" | "more";
+  const [filter, setFilter] = useState<Filter>("all");
   const [shown, setShown] = useState(ATT_PAGE);
-  const attha = hits.filter((h) => h.layer === "attha").length;
-  const list = layer === "all" ? hits : hits.filter((h) => h.layer === layer);
-  const chip = (id: typeof layer, label: string, n: number) => (
-    <button
-      type="button"
-      aria-pressed={layer === id}
-      onClick={() => {
-        setLayer(id);
-        setShown(ATT_PAGE);
-      }}
-      className={cn(
-        "h-7 rounded-lg border px-2 text-xs transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-        layer === id
-          ? "border-transparent bg-brand-soft font-semibold text-brand-ink"
-          : "border-line-strong bg-card font-medium text-muted-foreground hover:bg-hover",
-      )}
-    >
-      {label} {n.toLocaleString()}
-    </button>
-  );
+  const inFilter = (h: AttHit, f: Filter) =>
+    f === "all" || (f === "more" ? h.layer === "mula" || h.layer === "other" : h.layer === f);
+  const list = hits.filter((h) => inFilter(h, filter));
+  const chip = (id: Filter, label: string) => {
+    const n = hits.filter((h) => inFilter(h, id)).length;
+    if (id !== "all" && n === 0) return null;
+    return (
+      <button
+        key={id}
+        type="button"
+        aria-pressed={filter === id}
+        onClick={() => {
+          setFilter(id);
+          setShown(ATT_PAGE);
+        }}
+        className={cn(
+          "h-7 rounded-lg border px-2 text-xs transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+          filter === id
+            ? "border-transparent bg-brand-soft font-semibold text-brand-ink"
+            : "border-line-strong bg-card font-medium text-muted-foreground hover:bg-hover",
+        )}
+      >
+        {label} {n.toLocaleString()}
+      </button>
+    );
+  };
+  const layerName = (h: AttHit) =>
+    h.layer === "attha" ? "주석서" : h.layer === "tika" ? "복주석서" : h.layer === "mula" ? "본문" : "";
   return (
     <section className="flex flex-col gap-3">
       <SectionTitle id="att" />
       <div className="flex flex-wrap gap-1.5" role="group" aria-label="주석 층">
-        {chip("all", "모두", hits.length)}
-        {chip("attha", "주석서", attha)}
-        {chip("tika", "복주석서", hits.length - attha)}
+        {chip("all", "모두")}
+        {chip("attha", "주석서")}
+        {chip("tika", "복주석서")}
+        {chip("more", "본문·그 밖")}
       </div>
       <ul className="flex flex-col divide-y rounded-2xl border bg-card px-4 shadow-sm">
         {list.slice(0, shown).map((h) => (
-          <li key={`${h.suttaId}/${h.layer}/${h.para}/${h.term}/${h.line}`} className="py-2.5">
+          <li key={`${h.suttaId}/${h.layer}/${h.para}/${h.source}/${h.term}/${h.line}`} className="py-2.5">
             <p lang="pi" className="font-pali leading-relaxed">
               <Rich text={h.line} />
             </p>
-            <Link
-              href={suttaHref(h.suttaId, `${h.layer}-p${h.para}`, h.layer)}
-              className="t-meta mt-1 inline-block hover:text-primary hover:underline"
-            >
-              {suttaLabel(h.suttaId)} {h.layer === "attha" ? "주석서" : "복주석서"}에서 보기
-            </Link>
+            {h.suttaId ? (
+              <Link
+                href={suttaHref(
+                  h.suttaId,
+                  h.para !== null ? `${h.layer}-p${h.para}` : undefined,
+                  h.layer === "tika" ? "tika" : "attha",
+                )}
+                className="t-meta mt-1 inline-block hover:text-primary hover:underline"
+              >
+                {suttaLabel(h.suttaId)} {layerName(h)}
+                {h.para === null ? " (앞·끝 부분)" : ""}에서 보기
+              </Link>
+            ) : (
+              <p lang="pi" className="t-meta mt-1 font-pali">
+                {layerName(h) ? `${layerName(h)} · ` : ""}
+                {h.source}
+              </p>
+            )}
           </li>
         ))}
       </ul>
@@ -447,8 +469,10 @@ function AttSection({ hits }: { hits: AttHit[] }) {
         </Button>
       ) : null}
       <p className="t-meta">
-        VRI 제6차 결집본의 경전 주석서·복주석서에서 굵게 찍힌 표제어(풀이하는 말, 보통 “~ti” 앞)를 모았습니다.
-        줄은 원문 그대로 보여 줍니다. Digital Pāli Reader의 Aṭṭhakathā·Ṭīkā Terms와 같은 방식입니다.
+        VRI 제6차 결집본에서 굵게 찍힌 표제어(풀이하는 말, 보통 “~ti” 앞)를 모았습니다. 이 사이트에 있는 경의
+        주석서·복주석서는 그 문단으로 갈 수 있고, 율장·논장·청정도론 등 아직 이 사이트에 없는 책은 CST Bold
+        Definitions(Digital Pāḷi Dictionary, Bodhirasa Bhikkhu)에서 가져와 책·장 이름을 붙였습니다. 겹치는 곳은 한 번만
+        보여 줍니다. 글은 원문 그대로입니다.
       </p>
     </section>
   );

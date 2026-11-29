@@ -23,7 +23,7 @@ export const DICTIONARY_LABELS: Record<DictionaryId, string> = {
   sibd: "Pāḷi–Sinhala (Buddhadatta)",
   sisu: "Pāḷi–Sinhala (Sumaṅgala)",
   dppn: "Pāli Proper Names (DPPN)",
-  att: "주석서 풀이 (Aṭṭhakathā·Ṭīkā)",
+  att: "주석서 풀이 (Aṭṭhakathā·Ṭīkā · CST Bold Definitions)",
 };
 
 /** 본문 글자 크기(px) — 원래 앱과 같이 12~24, 처음 16 */
