@@ -273,9 +273,11 @@ export default function AboutPage() {
             <span className="font-semibold text-foreground">
               Pāḷi Text Society’s Pāḷi-English Dictionary (PTS PED)
             </span>{" "}
-            — K.R. Norman, William Pruitt, Peter Jackson이 교정하여 The Pāḷi
-            Text Society에서 펴낸 2015년 수정 재판을 바탕으로, Buddhadust가
-            디지털로 옮긴 PTS 사전 자료를 가져와 다듬었습니다. (CC BY-NC 3.0)
+            — T. W. Rhys Davids와 William Stede의 사전을 Ānandajoti Bhikkhu가
+            고친 개정판(2025)입니다. 자료: ancient-buddhist-texts.net 에서 공개한
+            PTSPED.json(2025년 7월 24일 고침, 16,351항목). © Pali Text Society,
+            CC BY-NC 3.0. 이 개정판에 없는 표제어 116개는 예전에 쓰던 Buddhadust
+            디지털판의 뜻풀이를 그대로 두고 &ldquo;예전 판&rdquo;이라고 표시했습니다.
           </p>
           <p>
             <span className="font-semibold text-foreground">

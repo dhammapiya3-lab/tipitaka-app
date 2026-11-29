@@ -402,3 +402,10 @@ Firebase·recharts 는 쓰지 않는다.
 - 결과: public/data/att/h0..255.json (저장소에 올리지 않음, 만들 때마다 새로). 열쇠는 src/lib/att.ts 의 attKey — 발음 기호·끝 ṃ 을 떼어 evaṃ ↔ <b>eva</b>nti, hoti ↔ hotī 가 맞는다.
 - 여러 낱말 표제어("paṭipanno hotī")는 통째로와 낱말마다로 찾히되, 150번 넘게 나오는 흔한 낱말(na·ca 등)은 낱말마다 열쇠에서 뺀다.
 - 경 앞뒤의 머리말(before·after) 주석은 아직 넣지 않았다.
+
+## 사전 바꿈·더함 (2026-11-30, 사용자 요청)
+
+- PTS PED: epitaka.db 의 Buddhadust 디지털판(표제어 13,495) → Ānandajoti Bhikkhu 개정판 PTSPED.json(2025-07-24, 16,351항목). 개정판에 없는 예전 표제어 116개(kukkucca, pakati 등)는 예전 뜻풀이를 "예전 판" 표시로 남김. `scripts/build-peu.ts pts`, build:dictionary 는 PTS 를 더 만들지 않음.
+- DPPN(고유명사 사전, Ānandajoti 개정판, CC BY-SA 4.0) 추가 — `scripts/build-peu.ts dppn`.
+- 두 원본 JSON 은 작업 공간에서 직접 못 받아(사이트 차단) 사용자가 받아 올렸다. 개정판 표기 ṁ 은 글에서는 그대로, 찾는 열쇠에서만 ṃ.
+- 사이트 파일 수 19,818 (한도 2만) — 더 넣기 전에 조각 묶기 정리가 필요.

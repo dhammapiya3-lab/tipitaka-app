@@ -41,7 +41,7 @@ function htmlToText(html: string): string {
 }
 
 const ARGS = process.argv.slice(2);
-const MODE = ARGS.includes("cone") ? "cone" : ARGS.includes("sibd") ? "sibd" : ARGS.includes("sisu") ? "sisu" : ARGS.includes("dppn") ? "dppn" : "peu";
+const MODE = ARGS.includes("cone") ? "cone" : ARGS.includes("sibd") ? "sibd" : ARGS.includes("sisu") ? "sisu" : ARGS.includes("dppn") ? "dppn" : ARGS.includes("pts") ? "pts" : "peu";
 const entries = new Map<string, string[]>();
 const add = (word: string, text: string) => {
   const key = normalizeWord(word);
@@ -53,6 +53,7 @@ const add = (word: string, text: string) => {
 let info: Record<string, string> = {};
 if (MODE === "cone") readCone();
 else if (MODE === "dppn") readDppn();
+else if (MODE === "pts") readPtsPed();
 else if (MODE === "sibd" || MODE === "sisu") readSinhala(MODE);
 else if (process.env.PEU_DUMP) readPeuDump(process.env.PEU_DUMP);
 else readPeu();
@@ -216,6 +217,59 @@ function readDppn() {
   console.log(`dppn: 항목 ${n.toLocaleString()}개`);
 }
 
+/**
+ * PTS Pāli-English Dictionary (Rhys Davids & Stede) — Ānandajoti Bhikkhu 개정판 (2025), © Pali Text Society, CC BY-NC 3.0
+ * PTSPED_JSON=PTSPED.json pnpm build:peu -- pts — [{name: 표제 HTML, entry: 뜻풀이 HTML}]
+ *   (https://ancient-buddhist-texts.net/Textual-Studies/PTSPED/PTSPED.json, 2026-11-30 사용자 요청으로 예전 epitaka.db 판을 바꿈)
+ * 글은 바꾸지 않는다(ṁ 표기도 그대로). 위첨자 동음이의 번호 <sup>01</sup> 은 ⁰¹ 처럼 위 글자로.
+ * 열쇠: 표제의 굵은 낱말마다 (ṁ → ṃ 은 normalizeWord 가 한다)
+ */
+function readPtsPed() {
+  const file = process.env.PTSPED_JSON ?? path.join(process.cwd(), "content", "ptsped", "PTSPED.json");
+  const rows = JSON.parse(readFileSync(file, "utf8")) as unknown;
+  if (!Array.isArray(rows)) throw new Error("PTSPED: 목록이 아닙니다");
+  const SUP: Record<string, string> = { "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹" };
+  const sup = (html: string) => html.replace(/<sup>\s*(\d+)\s*<\/sup>/gi, (_, d: string) => [...d].map((c) => SUP[c]).join(""));
+  let n = 0;
+  let skipped = 0;
+  for (const row of rows) {
+    const name = typeof row?.name === "string" ? row.name : null;
+    const entry = typeof row?.entry === "string" ? row.entry : null;
+    if (name === null) throw new Error(`PTSPED: 꼴이 다른 항목 ${JSON.stringify(row).slice(0, 80)}`);
+    if (name.includes("There are no results")) {
+      skipped++; // 검색 화면 안내 글 (사전 항목 아님)
+      continue;
+    }
+    // 보통은 name = 표제(<span class="Head">…</span>), entry = 뜻풀이.
+    // 44곳은 entry 가 없고 name 에 표제와 뜻풀이가 함께 있다 → 통째로 한 덩어리, 표제는 앞의 굵은 글자들
+    const span = name.match(/<span class="Head">([\s\S]*?)<\/span>/);
+    const text = entry === null ? htmlToText(sup(name)) : `${htmlToText(sup(name))}\n${htmlToText(sup(entry))}`;
+    let headHtml = span ? span[1] : (name.match(/^(?:\s|<[^>]+>)*(?:<b>[\s\S]*?<\/b>[\s\-–]*(?:and |or )?)+/)?.[0] ?? "");
+    headHtml = headHtml.replace(/<sup>[\s\S]*?<\/sup>/gi, "");
+    const headText = htmlToText(headHtml).replace(/\s*\([^)]*\)/g, "");
+    for (const nm of [headText]) {
+      for (const form of nm.split(/,| or | and | & /)) {
+        const bare = form.replace(/\([^)]*\)/g, "").replace(/[-–°.\s]+$/, "").replace(/^[-–°\s]+/, "").trim();
+        if (bare) add(bare, text);
+      }
+    }
+    n++;
+  }
+  // 새 판에 없는 예전 판(epitaka.db 의 Buddhadust 디지털판) 표제어 116개는 예전 뜻풀이를 그대로 두고 표시한다 (2026-11-30 사용자 결정)
+  const oldFile = path.join(path.dirname(file), "old-buddhadust-missing.json");
+  const oldRows = JSON.parse(readFileSync(oldFile, "utf8")) as Record<string, unknown>;
+  let kept = 0;
+  for (const [key, defs] of Object.entries(oldRows)) {
+    if (!Array.isArray(defs)) throw new Error(`${oldFile}: ${key} 꼴이 다릅니다`);
+    if (entries.has(normalizeWord(key))) continue;
+    for (const d of defs) if (typeof d === "string") add(key, `[예전 판 — Buddhadust 디지털판, 새 개정판에 없는 표제어]\n${d}`);
+    kept++;
+  }
+  info = { website: "https://ancient-buddhist-texts.net/Textual-Studies/PTSPED/index.htm" };
+  console.log(`pts: 예전 판에서 채운 표제어 ${kept}개`);
+  console.log(`pts: 항목 ${n.toLocaleString()}개 (뜻풀이 없는 줄 ${skipped}개 뺌)`);
+}
+
 /** Margaret Cone — Tabfile 한 줄: "1abala|abala<탭>HTML(\n 은 글자 \ n)" */
 function readCone() {
   const file = process.env.CONE_TAB ?? path.join(process.cwd(), "content", "cone", "cone.txt");
@@ -282,7 +336,7 @@ console.log(`PEU: 표제어 ${words.length.toLocaleString()}개`);
 }
 
 // 조각 나누기 — 큰 사전(Cone)은 앞글자 대신 해시로 고르게 나눈다 (파일 수를 적게: 호스팅 한도 2만 개)
-const HASHED = MODE === "cone" ? 256 : MODE === "peu" ? 128 : 32;
+const HASHED = MODE === "cone" ? 256 : MODE === "peu" ? 128 : MODE === "pts" ? 96 : 32;
 const hashShard = (word: string) => {
   let h = 0;
   for (const ch of word) h = (h * 31 + ch.codePointAt(0)!) >>> 0;
@@ -332,6 +386,13 @@ index.dictionaries = [
         label: MODE === "sibd" ? "Pāḷi–Sinhala (Buddhadatta)" : "Pāḷi–Sinhala (Sumaṅgala)",
         license: "Path Nirvana Foundation 사용 허락 (2026-11) — 저장소의 최신 자료를 쓰도록",
         source: `${MODE === "sibd" ? "Buddhadatta 빠알리-싱할라 사전 (buddhadatta_dict.json)" : "Sumaṅgala 빠알리-싱할라 사전 (sumangala_dict.json)"} · Path Nirvana Foundation · ${info.website} · ${info.date} (${String(info.commit).slice(0, 7)})`,
+      }
+    : MODE === "pts"
+    ? {
+        id: "pts",
+        label: "PTS Pali–English 사전",
+        license: "CC BY-NC 3.0 · © Pali Text Society",
+        source: `T. W. Rhys Davids & W. Stede, Pali-English Dictionary · Ānandajoti Bhikkhu 개정판 (2025) · ${info.website} · PTSPED.json ${process.env.PTSPED_DATE ?? ""}`.trim(),
       }
     : MODE === "dppn"
     ? {

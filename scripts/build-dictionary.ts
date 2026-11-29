@@ -19,7 +19,8 @@ const OUT = path.join(process.cwd(), "public/data/dict");
 const SHARD_LIMIT = 150_000;
 const DPD_SHARD_SIZE = 100;
 /** epitaka.db 의 dictionary.book_id */
-const EPITAKA_BOOKS = { pts: 5, mm: 1 } as const;
+// PTS 는 2026-11-30 부터 Ānandajoti 개정판(content/ptsped)을 scripts/build-peu.ts pts 로 만든다 — 여기서는 미얀마만
+const EPITAKA_BOOKS = { mm: 1 } as const;
 
 const str = (v: unknown) => (v === null || v === undefined ? "" : String(v));
 
@@ -212,7 +213,7 @@ function collectPlain(rows: Iterable<Record<string, unknown>>): Map<string, stri
 console.log("PTS·미얀마 사전 변환 중…");
 const epitaka = new DatabaseSync(EPITAKA_DB, { readOnly: true });
 const plainSplit: Record<PlainDictionaryId, string[]> = { kpts: [], pts: [], mm: [], peu: [], cone: [], sibd: [], sisu: [], dppn: [] };
-for (const [dict, bookId] of Object.entries(EPITAKA_BOOKS) as ["pts" | "mm", number][]) {
+for (const [dict, bookId] of Object.entries(EPITAKA_BOOKS) as ["mm", number][]) {
   plainSplit[dict] = writeShards(
     dict,
     collectPlain(
@@ -264,7 +265,6 @@ const index: DictionaryIndex = {
       license: null,
       source: "K-PTSdic. 한글빠알리사전 · 원문 표기: 선운사대학원용 초역, 박경숙 (원래 앱의 dictionary.sqlite)",
     },
-    { id: "pts", label: "PTS Pali–English 사전", license: null, source: "epitaka.db (PTS Pali-English Dictionary)" },
     { id: "mm", label: "Tipiṭaka Pāḷi–Myanmar 사전", license: null, source: "epitaka.db (တိပိဋက ပါဠိ-မြန်မာ အဘိဓာန်)" },
   ],
   split: { lookup: lookupSplit, fold: foldSplit, ...plainSplit },

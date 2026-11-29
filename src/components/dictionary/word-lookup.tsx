@@ -63,7 +63,7 @@ const PLAIN_SECTIONS: {
     licensed: true,
     lang: "en",
     credit:
-      "Pāḷi Text Society’s Pāḷi-English Dictionary (PTS PED) — K.R. Norman, William Pruitt, Peter Jackson이 교정하여 The Pāḷi Text Society에서 펴낸 2015년 수정 재판을 바탕으로, Buddhadust가 디지털로 옮긴 PTS 사전 자료를 가져와 다듬었습니다. (CC BY-NC 3.0)",
+      "Pāḷi Text Society’s Pāḷi-English Dictionary (PTS PED) — T. W. Rhys Davids · W. Stede 지음, Ānandajoti Bhikkhu 개정판(2025, ancient-buddhist-texts.net). © Pali Text Society, CC BY-NC 3.0. 개정판에 없는 표제어 116개는 예전 Buddhadust 디지털판 뜻풀이(\"예전 판\" 표시)입니다.",
   },
   {
     id: "cone",
