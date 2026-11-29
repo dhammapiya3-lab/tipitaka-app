@@ -458,7 +458,7 @@ section.abbr h2{font-size:1.05rem;margin:0 0 8px}
     if(view==='all'){
       $('src').textContent='모든 사전의 표제어 '+meta.all.count.toLocaleString()+'개를 철자가 같은 것끼리 묶었습니다. '+Object.keys(meta.all.overlap).filter(k=>k>1).sort((x,y)=>y-x).map(k=>k+'개 사전에 함께 있는 표제어 '+meta.all.overlap[k].toLocaleString()+'개').join(', ')+'. 출처: '+dicts.map(d=>d.short+' ('+d.license+')').join(' · ');
     }else{
-      $('src').textContent=dict.source+' · '+dict.license+(dict.id==='mm'?' · 쪽 정보(권·쪽·PDF 쪽)와 원본 쪽 사진: Tipiṭaka Pāḷi-Myanmā Abhidhāna — digitised, IEBH / BTHAR (쪽 정보 CC BY-SA 4.0)':'');
+      $('src').textContent=dict.source+' · '+dict.license+(dict.id==='mm'?' · 쪽 정보(권·쪽·PDF 쪽)와 원본 쪽 사진: Tipiṭaka Pāḷi-Myanmā Abhidhāna — digitised, IEBH / BTHAR (쪽 정보 CC BY-SA 4.0) · 디지털판에 뜻이 없는 항목은 같은 곳의 OCR 뜻풀이로 채움 — 교정 안 됨, 원본 사진과 대조 필요':'');
       $('meanHead').textContent=dict.lang+' 뜻';
     }
     $('letters').innerHTML='<button type="button" data-slug="*" class="allbtn">전체<small>모든 글자</small></button>'+lettersOf().filter(l=>l[0]!=='ṃ').map(([l,s,n])=>'<button type="button" data-slug="'+s+'"'+(n?'':' disabled title="이 글자로 시작하는 표제어가 없습니다"')+'>'+esc(l)+'<small>'+n.toLocaleString()+'</small></button>').join('');
