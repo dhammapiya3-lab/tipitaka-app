@@ -6,6 +6,13 @@ import { Fragment, useEffect, useState } from "react";
 import { EmptyState } from "@/components/shared/empty-state";
 import { InlineText } from "@/components/sutta/inline-text";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   analyzeParts,
@@ -162,7 +169,7 @@ export function DictionaryPicker() {
           )}
         >
           <Pencil className="size-3.5" aria-hidden />
-          {editing ? "닫기" : "편집"}
+          편집
         </button>
         {/* 영어 풀이(PTS·Cone·PEU) 속 빠알리 낱말을 눌러 다시 찾기 — 기본 켬 */}
         <button
@@ -190,12 +197,16 @@ export function DictionaryPicker() {
           풀이 속 낱말 링크
         </button>
       </div>
-      {editing ? (
-        <div className="rounded-xl border bg-card p-3 shadow-sm">
-          <p className="t-meta mb-2">
-            체크한 사전만 위 칩 줄에 보입니다. 숨긴 사전은 찾기에서도 빠지고,
-            여기서 언제든 다시 꺼낼 수 있습니다.
-          </p>
+      {/* 사전 고르기 — 창(Dialog)으로 띄워 좁은 풀이 창 안에서도 잘리지 않게 */}
+      <Dialog open={editing} onOpenChange={setEditing}>
+        <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>사전 고르기</DialogTitle>
+            <DialogDescription>
+              체크한 사전만 칩 줄에 보입니다. 숨긴 사전은 찾기에서도 빠지고,
+              여기서 언제든 다시 꺼낼 수 있습니다.
+            </DialogDescription>
+          </DialogHeader>
           <ul className="flex flex-col gap-0.5">
             {DICTIONARY_ORDER.map((id) => {
               const show = !hidden.includes(id);
@@ -234,8 +245,8 @@ export function DictionaryPicker() {
               );
             })}
           </ul>
-        </div>
-      ) : null}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
