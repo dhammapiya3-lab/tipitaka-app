@@ -118,6 +118,7 @@ section.abbr h2{font-size:1.05rem;margin:0 0 8px}
 .pg{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:4px}
 .pgref{text-decoration:none;display:inline-block;font:inherit;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.74rem;color:var(--accent);background:var(--accent-soft);border:1px solid transparent;border-radius:4px;padding:1px 7px;cursor:pointer;line-height:1.6}
 .pgref:hover,.pgref:focus-visible{border-color:var(--accent);outline:none}
+.pgsite{font-family:var(--ui);font-size:.72rem;color:var(--muted);margin-left:4px;white-space:nowrap}
 .sense .txt .pg{display:flex}
 #scan{position:fixed;top:0;right:0;bottom:0;width:min(620px,100vw);z-index:30;background:var(--panel);border-left:1px solid var(--line);box-shadow:-8px 0 24px rgba(0,0,0,.12);display:flex;flex-direction:column}
 #scan .bar{display:flex;align-items:center;gap:8px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top,0px));border-bottom:1px solid var(--line)}
@@ -246,7 +247,7 @@ section.abbr h2{font-size:1.05rem;margin:0 0 8px}
   const refText=(b,p,ip)=>'vol. '+vn(b)+(ip?' · p. '+ip:'')+' · PDF p. '+p;
   function refHtml(refs){
     if(!refs||!refs.length) return '';
-    return '<span class="pg">'+refs.map(([b,p,ip])=>'<button type="button" class="pgref" data-b="'+b+'" data-p="'+p+'" data-ip="'+ip+'" title="원본 쪽 사진 보기">'+refText(b,p,ip)+'</button>').join('')+'</span>';
+    return '<span class="pg">'+refs.map(([b,p,ip])=>'<a class="pgref" href="'+IMG+b+'/'+String(p).padStart(4,'0')+'.webp" target="_blank" rel="noopener" title="이 쪽의 원본 사진만 새 탭에 크게 엽니다">'+refText(b,p,ip)+' ↗</a>').join('')+'<a class="pgsite" href="'+SITE+refs[0][0]+'/'+refs[0][1]+'" target="_blank" rel="noopener" title="abhidhana 사이트에서 이 쪽을 엽니다">원본 사이트 ↗</a></span>';
   }
   let scanB=null, scanP=0;
   function showScan(b,p,ip){
@@ -263,7 +264,6 @@ section.abbr h2{font-size:1.05rem;margin:0 0 8px}
     $('scan').hidden=false;
   }
   
-  document.addEventListener('click',e=>{const b=e.target.closest('.pgref');if(b) showScan(b.dataset.b,+b.dataset.p,+b.dataset.ip)});
   $('scanPrev').addEventListener('click',()=>showScan(scanB,scanP-1));
   $('scanNext').addEventListener('click',()=>showScan(scanB,scanP+1));
   $('scanClose').addEventListener('click',()=>{$('scan').hidden=true});
