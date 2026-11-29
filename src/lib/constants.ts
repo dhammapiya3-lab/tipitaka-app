@@ -12,6 +12,9 @@ export const DEFAULT_EDITIONS = [PALI_EDITION, "kor-kimjaeseong-calmvoice"];
 
 /** 처음 쓰는 사람에게 켜진 사전 — 그 뒤로는 사용자가 고른 것이 기기에 저장된다 (reader-settings) */
 export const DEFAULT_DICTIONARIES: DictionaryId[] = ["dpd"];
+/** 처음 쓰는 사람의 사전 칩 줄에서 숨겨 둘 사전 — 칩 줄에는 DPD·K-PTS·PTS·Cone·PEA 다섯만 (2026-11-30 사용자 요청).
+ *  '편집'에서 고치면 그 사람 기기에 저장된다 */
+export const DEFAULT_HIDDEN_DICTIONARIES: DictionaryId[] = ["mm", "sibd", "sisu", "dppn", "att"];
 export const DICTIONARY_ORDER: DictionaryId[] = ["dpd", "kpts", "pts", "cone", "peu", "mm", "sibd", "sisu", "dppn", "att"];
 export const DICTIONARY_LABELS: Record<DictionaryId, string> = {
   dpd: "Digital Pāḷi Dictionary",

@@ -3,6 +3,7 @@ import { createJSONStorage, persist } from "zustand/middleware";
 import type { DictionaryId } from "@/types";
 import {
   DEFAULT_DICTIONARIES,
+  DEFAULT_HIDDEN_DICTIONARIES,
   DICTIONARY_ORDER,
   DEFAULT_EDITIONS,
   DEFAULT_FONT_SIZE,
@@ -79,7 +80,7 @@ export const useSettingsStore = create<SettingsState>()(
         set({ panelFontSize: clampTo(FONT_SIZES, size) }),
       editions: DEFAULT_EDITIONS,
       dictionaries: DEFAULT_DICTIONARIES,
-      hiddenDictionaries: [],
+      hiddenDictionaries: DEFAULT_HIDDEN_DICTIONARIES,
       onlyReadable: false,
       compareMode: "side",
       wordLinks: false,
@@ -141,7 +142,8 @@ export const useSettingsStore = create<SettingsState>()(
       name: "reader-settings",
       storage: createJSONStorage(() => window.localStorage),
       // 1: 각주 글자 기본 14 → 17, 풀이 창 16 → 20 — 예전 기본값 그대로인 사람만 새 기본값으로
-      version: 1,
+      // 2: 사전 칩 줄 기본 다섯 개 — '편집'을 아직 안 써 본 사람(숨긴 사전이 없거나 저장 전)만 기본 숨김을 받는다
+      version: 2,
       migrate: (persisted, version) => {
         const s = (persisted ?? {}) as Record<string, unknown>;
         if (version < 1) {
@@ -149,6 +151,16 @@ export const useSettingsStore = create<SettingsState>()(
             s.noteFontSize = 17;
           if (s.panelFontSize === 16 || s.panelFontSize === undefined)
             s.panelFontSize = 20;
+        }
+        if (version < 2) {
+          const hidden = Array.isArray(s.hiddenDictionaries) ? s.hiddenDictionaries : [];
+          if (hidden.length === 0) {
+            s.hiddenDictionaries = DEFAULT_HIDDEN_DICTIONARIES;
+            // 숨긴 사전은 찾기에서도 빠진다 — 켜 둔 사전이 모두 숨겨지면 DPD 를 켠다
+            const on = Array.isArray(s.dictionaries) ? (s.dictionaries as DictionaryId[]) : DEFAULT_DICTIONARIES;
+            const kept = on.filter((d) => !DEFAULT_HIDDEN_DICTIONARIES.includes(d));
+            s.dictionaries = kept.length > 0 ? kept : DEFAULT_DICTIONARIES;
+          }
         }
         return s as unknown as SettingsState;
       },
