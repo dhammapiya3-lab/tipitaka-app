@@ -1,3 +1,4 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <!doctype html>
 <html lang="ko">
 <head>
@@ -25,7 +26,9 @@
 body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--ui);font-size:15px;line-height:1.55}
 .wrap{max-width:1100px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 header{padding-block:28px 12px}
-h1{font-size:1.55rem;margin:0 0 4px;text-wrap:balance;font-weight:700}
+.hrow{display:flex;gap:10px 16px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0 0 4px}
+.hrow .fontsz::before{content:"글자 크기";font-size:.78rem;color:var(--muted);padding:0 8px}
+h1{font-size:1.55rem;margin:0;text-wrap:balance;font-weight:700}
 h1 i{font-family:var(--pali);font-weight:400}
 .lead{margin:0 0 14px;color:var(--muted)}
 .src{color:var(--muted);font-size:.82rem;margin:8px 0 0}
@@ -45,13 +48,54 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .letters button[aria-pressed="true"] small{color:var(--bg)}
 .letters button:disabled{opacity:.35;cursor:default}
 .letters button:focus-visible,.tools input:focus-visible,.tools label:focus-within{outline:2px solid var(--accent);outline-offset:2px}
-.tools{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;font-size:.88rem}
-.tools input[type=search]{flex:1 1 220px;min-width:0;font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--fg)}
+.tools{display:flex;flex-wrap:wrap;gap:10px 10px;align-items:center;font-size:.88rem}
+.tools input[type=search]{flex:1 1 240px;font-size:1rem;padding:9px 12px;min-width:0;font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--fg)}
 .viewmode{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .viewmode button{font:inherit;font-size:.85rem;padding:6px 12px;border:0;background:var(--panel);color:var(--muted);cursor:pointer}
 .viewmode button+button{border-left:1px solid var(--line)}
 .viewmode button[aria-pressed=true]{background:var(--accent);color:var(--bg);font-weight:700}
 .viewmode button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.fontsz{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel)}
+.fontsz button{font:inherit;font-size:.85rem;padding:6px 10px;border:0;background:var(--panel);color:var(--fg);cursor:pointer;min-width:2.6em}
+.fontsz button:disabled{color:var(--line);cursor:default}
+.fontsz button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.fontsz span{font-size:.78rem;color:var(--muted);padding:0 6px;border-left:1px solid var(--line);border-right:1px solid var(--line);min-width:3.4em;text-align:center}
+#cards,#tablebox,#wkLog{zoom:var(--fz,1)}
+.dpick{position:relative}
+.dpick summary{list-style:none;font-size:.85rem;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg);cursor:pointer;white-space:nowrap}
+.dpick summary::-webkit-details-marker{display:none}
+.dpick summary::after{content:' ▾';color:var(--muted)}
+.dpick.on summary{border:2px solid var(--accent);color:var(--accent);font-weight:700}
+.dpick-box{position:absolute;z-index:20;top:calc(100% + 4px);left:0;width:min(20rem,calc(100vw - 32px));background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.15);padding:10px 12px;font-size:.86rem}
+.dpick-box p{margin:0 0 6px;font-size:.78rem;color:var(--muted)}
+.dpick-box label{display:flex;gap:8px;align-items:center;padding:3px 0;cursor:pointer}
+.dpick-box .grp{font-size:.72rem;color:var(--ko);font-weight:700;margin:6px 0 2px;border-top:1px dashed var(--line);padding-top:6px}
+@media (max-width:640px){.dpick-box{position:fixed;left:16px;right:16px;top:auto;width:auto;max-height:70vh;overflow:auto}}
+.dpick-act{display:flex;gap:6px;margin-top:8px}
+.dpick-act button{font:inherit;font-size:.8rem;padding:4px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--fg);cursor:pointer}
+#wkF{flex:none;width:auto;font:inherit;font-size:.85rem;padding:6px 8px;border:2px solid var(--accent);border-radius:8px;background:var(--panel);color:var(--fg)}
+.wkbtn{font:inherit;font-size:.85rem;padding:6px 12px;border:1px solid var(--accent);border-radius:8px;background:var(--panel);color:var(--accent);font-weight:700;cursor:pointer}
+.wkbtn[aria-expanded=true]{background:var(--accent);color:var(--panel)}
+.wklog{max-width:1100px;margin:0 auto 14px;padding:12px 16px;background:var(--panel);border:2px solid var(--accent);border-radius:8px;font-family:var(--ui)}
+.wklog-h{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.wklog-h h2{margin:0;font-size:1rem;color:var(--accent)}
+.wklog-h span{font-size:.78rem;color:var(--muted);flex:1}
+.wklog-h button{font:inherit;font-size:.8rem;padding:4px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--fg);cursor:pointer}
+.wklog ol,.wk-log ol{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}
+.wklog li,.wk-log li{font-size:.84rem;padding:4px 0;border-top:1px solid var(--line);word-break:break-word}
+.lg-when{color:var(--muted);font-size:.75rem}
+.lg-who{color:var(--ko);font-weight:700}
+.lg-kind{display:inline-block;font-size:.72rem;font-weight:700;color:var(--accent);border:1px solid var(--accent);border-radius:4px;padding:0 4px;margin:0 4px}
+.lg-hw{font:inherit;font-family:var(--pali);font-weight:700;border:0;background:none;color:var(--fg);text-decoration:underline;cursor:pointer;padding:0}
+.lg-from{color:var(--muted);text-decoration:line-through}
+.wk-log{margin-top:6px;font-size:.75rem;color:var(--muted)}
+.wk-log summary{cursor:pointer}
+.wk-list .edited{font-size:.7rem;color:var(--muted);margin-left:4px}
+.wk-list .act{border:0;background:none;color:var(--muted);font:inherit;font-size:.72rem;text-decoration:underline;cursor:pointer;padding:0;margin-left:6px}
+.wk-edit{display:grid;gap:4px;margin-top:4px}
+.wk-edit textarea{font:inherit;font-size:.88rem;padding:6px 8px;border:1px solid var(--accent);border-radius:6px;background:var(--panel);color:var(--fg);resize:vertical}
+.wk-edit div{display:flex;gap:6px}
+.wk-edit button{font:inherit;font-size:.78rem;padding:4px 10px;border-radius:6px;border:1px solid var(--accent);background:var(--panel);color:var(--accent);cursor:pointer}
 .tools label{display:flex;gap:6px;align-items:center;color:var(--muted);cursor:pointer}
 .count{color:var(--muted);font-variant-numeric:tabular-nums}
 main{padding-block:14px 40px}
@@ -76,6 +120,21 @@ footer{color:var(--muted);font-size:.8rem;padding-block:0 32px}
 .views button+button{border-left:1px solid var(--line)}
 .views button[aria-selected="true"]{background:var(--accent);color:var(--bg);font-weight:700}
 .views button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+#vWork{color:var(--accent);font-weight:700}
+.views .vlink{font-size:.92rem;padding:8px 16px;border-left:1px solid var(--line);background:var(--panel);color:var(--accent);text-decoration:none;display:inline-flex;align-items:center;white-space:nowrap}
+.views .vlink:hover{background:var(--accent-soft)}
+.views .vlink:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+@media (max-width:640px){.views{flex-wrap:wrap;width:auto}.views button{flex:1 1 auto;white-space:nowrap;padding:8px 10px;border-bottom:1px solid var(--line)}}
+#vWork[aria-expanded="true"],#vWork.on{background:var(--accent);color:var(--bg)}
+.wkmenu{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 12px;padding:8px;border:2px solid var(--accent);border-radius:8px;background:var(--accent-soft);max-width:100%}
+.wkmenu button{font:inherit;font-size:.86rem;padding:6px 12px;border:1px solid var(--accent);border-radius:6px;background:var(--panel);color:var(--fg);cursor:pointer}
+.wkmenu button[aria-current="true"]{background:var(--accent);color:var(--bg);font-weight:700}
+.wkmenu .wkm-off{border-color:var(--line);color:var(--muted)}
+.wkm-note{flex-basis:100%;margin:2px 0 0;font-size:.78rem;color:var(--muted)}
+.wkm-note:empty{display:none}
+.resumebar{font-family:var(--ui);font-size:.85rem;color:var(--muted);padding:8px 4px}
+.resumebar button{font:inherit;font-size:.82rem;margin-left:6px;padding:4px 10px;border:1px solid var(--accent);border-radius:6px;background:var(--panel);color:var(--accent);cursor:pointer}
+.card.flash{outline:3px solid var(--accent);outline-offset:2px}
 .cards{display:flex;flex-direction:column;gap:10px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 16px;display:grid;grid-template-columns:minmax(9em,14em) 1fr;gap:6px 18px}
 .card h3{margin:0;font-family:var(--pali);font-size:1.12rem;font-weight:600;min-width:0;overflow-wrap:anywhere}
@@ -92,6 +151,24 @@ footer{color:var(--muted);font-size:.8rem;padding-block:0 32px}
 .sense.absent .txt{color:var(--muted);font-family:var(--ui);font-size:.82rem}
 .ko-row{border-top:1px dashed var(--line);padding-top:6px;margin-top:2px}
 .jump{font:inherit;font-family:var(--pali);font-weight:600;color:var(--accent);background:none;border:0;border-bottom:1px dashed var(--accent);padding:0;cursor:pointer}
+.dsep{flex-basis:100%;font-size:.78rem;color:var(--muted);margin-top:4px}
+.gltag{font-family:var(--ui);font-size:.72rem;color:var(--ko);font-weight:700;margin:4px 0 0}
+td.gl{font-family:var(--ui);font-size:.9rem;overflow-wrap:anywhere}
+table.gltab{table-layout:fixed}
+table.gltab td.hw{white-space:normal;overflow-wrap:anywhere}
+table.gltab th:nth-child(1){width:4.5em}
+table.gltab th:nth-child(2){width:22%}
+table.glossd{table-layout:fixed}
+table.gltab th,table.glossd th{color:var(--ko);font-weight:700;font-size:.85rem}
+@media (min-width:700px){.tablebox{overflow:visible}th{top:calc(var(--railh,0px) / var(--fz,1));z-index:3;box-shadow:0 1px 0 var(--line)}}
+table.glossd td.hw{white-space:normal;overflow-wrap:anywhere}
+table.glossd th:nth-child(1){width:4.5em}
+table.glossd th:nth-child(2){width:30%}
+table.glossd th:nth-child(3){width:0;padding:0}
+table.glossd td.gram{padding:0}
+table.glossd td.mean{font-family:var(--ui);overflow-wrap:anywhere}
+td.gl.none{color:var(--line)}
+.tools select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--fg)}
 .card.ptr{background:transparent;border-style:dashed}
 .sense .txt .subs{display:block;margin-top:2px;font-size:.82rem;color:var(--muted)}
 abbr.ab{text-decoration:underline dotted;text-underline-offset:3px;cursor:help}
@@ -101,7 +178,33 @@ section.abbr h2{font-size:1.05rem;margin:0 0 8px}
 .my,.sense .txt,td.mean,td.gram{font-family:var(--pali),"Noto Sans Myanmar",sans-serif}
 .more{display:flex;justify-content:center;padding:16px}
 .more button{font:inherit;padding:8px 18px;border:1px solid var(--accent);background:transparent;color:var(--accent);border-radius:8px;cursor:pointer}
-@media (max-width:640px){.card{grid-template-columns:1fr}}
+.work{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;margin-top:6px;border:2px solid var(--accent);border-radius:8px;overflow:hidden;font-family:var(--ui)}
+.work>div{padding:10px 12px;min-width:0}
+.work .wk-ko{background:var(--accent-soft)}
+.work .wk-notes{border-left:1px solid var(--line);background:var(--panel)}
+.work h4{margin:0 0 6px;font-size:.8rem;font-weight:700;color:var(--accent);display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
+.work .wk-notes h4{color:var(--fg)}
+.work h4 small{font-weight:400;color:var(--muted);font-size:.72rem}
+.wk-cur{font-size:1.05rem;font-weight:700;color:var(--fg);margin:0 0 6px;word-break:break-word}
+.wk-cur.none{font-size:.82rem;font-weight:400;color:var(--muted)}
+.wk-meta,.wk-hist{font-size:.72rem;color:var(--muted);margin-top:4px}
+.wk-hist summary{cursor:pointer}
+.wk-hist li{margin:2px 0}
+.wk-form{display:flex;gap:6px;align-items:flex-start}
+.wk-form input,.wk-form textarea{flex:1;min-width:0;font:inherit;font-size:.88rem;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--fg)}
+.wk-form textarea{resize:vertical}
+.wk-form button{font:inherit;font-size:.8rem;font-weight:700;padding:6px 10px;border-radius:6px;border:1px solid var(--accent);background:var(--accent);color:var(--panel);cursor:pointer;white-space:nowrap}
+.wk-notes .wk-form button{background:var(--panel);color:var(--accent)}
+.wk-form button:disabled{opacity:.5;cursor:default}
+.wk-list{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:6px}
+.wk-list li{font-size:.86rem;border-left:3px solid var(--line);padding:2px 0 2px 8px;word-break:break-word;white-space:pre-wrap}
+.wk-list .who{display:block;white-space:normal;font-size:.72rem;color:var(--muted)}
+.wk-list .who b{color:var(--ko)}
+.wk-list .del{border:0;background:none;color:var(--muted);font:inherit;font-size:.72rem;text-decoration:underline;cursor:pointer;padding:0;margin-left:6px}
+.wk-list .none{border:0;padding:0;color:var(--muted);font-size:.8rem}
+.wk-note{grid-column:1/-1;font-size:.75rem;color:var(--muted);padding:6px 12px;border-top:1px solid var(--line);background:var(--panel)}
+.wk-note:empty{display:none}
+@media (max-width:640px){.card{grid-template-columns:1fr}.work{grid-template-columns:1fr}.work .wk-notes{border-left:0;border-top:1px solid var(--line)}}
 .fullbtn{font:inherit;font-family:var(--ui);font-size:.74rem;color:var(--accent);background:none;border:0;padding:0;margin-top:4px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;display:inline-block}
 .fullbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .fulltxt{white-space:pre-wrap;margin-top:6px;padding:8px 10px;background:var(--bg);border:1px solid var(--line);border-radius:6px;font-size:.9rem;line-height:1.6;overflow-wrap:anywhere}
@@ -135,9 +238,18 @@ section.abbr h2{font-size:1.05rem;margin:0 0 8px}
 <body>
 
 <header class="wrap">
-  <h1>고요한소리 빠알리 사전 프로젝트</h1>
+  <div class="hrow"><h1>고요한소리 빠알리 사전 프로젝트</h1><div class="fontsz" role="group" aria-label="결과 글자 크기"><button type="button" id="fzDown" title="글자 작게" aria-label="글자 작게">가−</button><span id="fzVal" aria-live="polite">100%</span><button type="button" id="fzUp" title="글자 크게" aria-label="글자 크게">가+</button></div></div>
   <p class="lead">빠알리–한글 사전을 만들기 위한 표제어 작업장입니다. 사전마다 따로 보거나, 모든 사전의 뜻을 한 표제어 아래 모아 비교할 수 있습니다.</p>
-  <div class="views" role="tablist" aria-label="보기 고르기"><button type="button" role="tab" id="vAll">합쳐서 비교</button><button type="button" role="tab" id="vDict">사전별로 보기</button><button type="button" role="tab" id="vAbbr">약어 풀이</button></div>
+  <div class="views" role="tablist" aria-label="보기 고르기"><button type="button" role="tab" id="vAll">합쳐서 비교</button><button type="button" role="tab" id="vDict">사전별로 보기</button><button type="button" role="tab" id="vGl">용어집 대조</button><button type="button" role="tab" id="vAbbr">약어 풀이</button><button type="button" id="vWork" aria-haspopup="true" aria-expanded="false">최근 작업 ▾</button></div>
+  <div class="wkmenu" id="wkMenu" hidden role="menu" aria-label="최근 작업">
+    <button type="button" role="menuitem" data-m="resume">최근에 작업하던 항목부터 이어하기</button>
+    <button type="button" role="menuitem" data-m="1">최근 사전 번역 보기</button>
+    <button type="button" role="menuitem" data-m="2">최근 교정 의견 보기</button>
+    <button type="button" role="menuitem" data-m="3">사전 번역어 있는 항목만 보기</button>
+    <button type="button" role="menuitem" data-m="4">교정 의견 있는 항목만 보기</button>
+    <button type="button" role="menuitem" data-m="log">작업 기록 모아보기</button>
+    <p class="wkm-note" id="wkMenuNote"></p>
+  </div>
   <div class="dicts" id="dicts" role="tablist" aria-label="사전 고르기"></div>
   <p class="src" id="src"></p>
 </header>
@@ -150,6 +262,10 @@ section.abbr h2{font-size:1.05rem;margin:0 0 8px}
       <div class="viewmode" role="group" aria-label="뜻 보기 방식"><button type="button" data-view="full" aria-pressed="true">뜻 전체 보기</button><button type="button" data-view="brief" aria-pressed="false">간단히 보기</button></div>
       <label><input type="checkbox" id="showSubs"> 딸린 낱말 보기</label>
       <label><input type="checkbox" id="showEtym"> 어원 보기</label>
+      <select id="glPub" aria-label="번역어가 있는 곳으로 거르기" hidden><option value="-1">네 곳 모두 보기</option></select><select id="glMin" aria-label="실린 곳 수로 거르기" hidden><option value="1">모든 표제어</option><option value="2">두 곳 이상에 실린 것</option><option value="3">세 곳 이상에 실린 것</option><option value="4">네 곳 모두 실린 것</option></select>
+      <details class="dpick" id="dpick" hidden><summary id="dpickSum">사전 고르기</summary><div class="dpick-box"><p>합쳐서 비교에서 뜻을 보여 줄 사전을 고르세요.</p><div id="dpickList"></div><div class="dpick-act"><button type="button" id="dpickAll">모두 고르기</button><button type="button" id="dpickNone">모두 해제</button><button type="button" id="dpickClose">닫기</button></div></div></details>
+      <select id="wkF" aria-label="사전 번역어 작업으로 거르기" hidden><option value="0">모든 표제어</option><option value="1">최근 사전 번역</option><option value="2">최근 교정 의견</option><option value="3">사전 번역어 있는 항목만</option><option value="4">교정 의견 있는 항목만</option></select>
+      <button type="button" id="wkLogBtn" class="wkbtn" aria-expanded="false" hidden>작업 기록</button>
       <span class="count" id="count"></span>
     </div>
   </div>
@@ -157,10 +273,11 @@ section.abbr h2{font-size:1.05rem;margin:0 0 8px}
 
 <main class="wrap">
   <div id="abbrBox" hidden></div>
+  <section class="wklog" id="wkLog" hidden><div class="wklog-h"><h2>최근 작업 기록</h2><span>사전 번역어와 교정 의견을 넣고 · 고치고 · 지운 기록입니다. 최근 것부터 300개까지 보입니다.</span><button type="button" id="wkLogClose">닫기</button></div><ol id="wkLogList"></ol></section>
   <div class="cards" id="cards" hidden></div>
   <div class="tablebox" id="tablebox">
     <table>
-      <thead><tr><th>순번</th><th>표제어</th><th>품사</th><th id="meanHead">뜻 (첫 줄)</th></tr></thead>
+      <thead id="thead"><tr><th>순번</th><th>표제어</th><th>품사</th><th id="meanHead">뜻 (첫 줄)</th></tr></thead>
       <tbody id="rows"><tr><td colspan="4" class="empty">표제어를 불러오는 중…</td></tr></tbody>
     </table>
   </div>
@@ -187,7 +304,7 @@ section.abbr h2{font-size:1.05rem;margin:0 0 8px}
   const $=id=>document.getElementById(id);
   const PAGE=300;
   const cache={}; let meta=null, dicts=[], view='dict', dict=null, cur=null, data=[], list=[], shown=0, ABBR={}, searchSeq=0, letterData=[], allQueue=[], browseAll=false;
-  const AB={};  // dictId -> Map(norm -> [abbr, ko, en])
+  const AB={}; const GLOSS=new Set(); let glMin=1, glPub=-1;  // dictId -> Map(norm -> [abbr, ko, en])
   const nab=t=>t.replace(/\s+/g,' ').trim().toLowerCase();
   function gramHtml(did,gram){
     const mp=AB[did]; if(!gram) return '';
@@ -213,11 +330,13 @@ section.abbr h2{font-size:1.05rem;margin:0 0 8px}
   function msg(t){
     if(view==='abbr') return;
     if(view==='all'){$('cards').innerHTML='<div class="empty">'+t+'</div>'}
-    else{$('rows').innerHTML='<tr><td colspan="4" class="empty">'+t+'</td></tr>'}
+    else{$('rows').innerHTML='<tr><td colspan="'+(view==='gl'?(glPub>=0?3:6):4)+'" class="empty">'+t+'</td></tr>'}
     $('more').hidden=true;
   }
 
+  const glOk=x=>x[8]>=glMin&&(glPub<0||!!x[7][glPub]);
   function rowHtml(r,q,subs,etym){
+    if(view==='gl') return '<tr><td class="no">'+r[0]+'</td><td class="hw">'+hi(r[2],q)+(r[9]?'':'<span class="etym" title="기존 사전들의 표제어에 없는 낱말입니다">기존 사전에 없음</span>')+'</td>'+r[7].map((t,i)=>glPub>=0&&i!==glPub?'':'<td class="gl">'+(t?hi(t,q):'')+'</td>').join('')+'</tr>';
     const [no,num,hw,gram,et,mean,keys]=r;
     return '<tr><td class="no">'+no+'</td><td class="hw">'+(num?'<sup>'+esc(num)+'</sup>':'')+hi(hw,q)+'</td><td class="gram">'+gramHtml(dict.id,gram)+'</td><td class="mean">'+hi(mean,q)
       +(etym&&et?'<span class="etym">'+esc(et)+'</span>':'')
@@ -229,17 +348,19 @@ section.abbr h2{font-size:1.05rem;margin:0 0 8px}
   function cardHtml(g,q){
     if(g[1]===null) return '<article class="card ptr"><h3>'+hi(g[0],q)+'<small>딸린 낱말</small></h3><div class="senses"><div class="sense"><span class="tag">'+esc(g[4])+'</span><span class="txt"><span>'+esc(g[4])+' 사전의 <button type="button" class="jump" data-slug="'+esc(g[3])+'" data-hw="'+esc(g[2])+'">'+esc(g[2])+'</button> 항목 안에 들어 있습니다.</span></span></div></div></article>';
     const [hw,m]=g;
-    const n=Object.keys(m).length;
-    let out='<article class="card"><h3>'+hi(hw,q)+'<small>사전 '+n+'곳</small></h3><div class="senses">';
+    const n=Object.keys(m).filter(k=>!GLOSS.has(k)).length, ad=g[2]&&g[2].add;
+    let out='<article class="card"><h3>'+hi(hw,q)+'<small>'+(ad?'고요한소리 추가 표제어':'사전 '+n+'곳')+'</small></h3><div class="senses">';
+    if(ad) out+='<div class="sense"><span class="tag ko">추가</span><span class="txt"><span>기존 사전에는 없어 출판사 용어집에서 새로 넣은 표제어입니다 ('+esc(ad.at)+'). 용어집 표기: '+ad.from.map(esc).join(' · ')+'. 6차 결집본(CST) 원문: '+(ad.cst?ad.cst.toLocaleString()+'곳에 나옴'+(ad.ex?' — <i>…'+esc(ad.ex.trim())+'…</i>':''):'이 꼴로는 찾지 못함 (후대 교학 용어일 수 있음)')+'</span></span></div>';
     for(const d of dicts){
       const items=m[d.id];
-      if(d.lang==='한국어') continue;
+      if(d.lang==='한국어'||GLOSS.has(d.id)||HIDE.has(d.id)) continue;
       out+=senseHtml(d,items,q,false);
     }
-    const ko=dicts.filter(d=>d.lang==='한국어');
+    const ko=dicts.filter(d=>d.lang==='한국어'&&!GLOSS.has(d.id)&&!HIDE.has(d.id));
     ko.forEach((d,i)=>{out+=senseHtml(d,m[d.id],q,i===0)});
-    out+='<div class="sense absent"><span class="tag none">번역어</span><span class="txt">고요한소리 한글 번역어 칸 · 여러 분의 번역어를 나란히 적어 대조하게 됩니다 (준비 중)</span></div>';
-    return out+'</div></article>';
+    const gl=dicts.filter(d=>GLOSS.has(d.id)&&!HIDE.has(d.id)&&m[d.id]);
+    if(gl.length){out+='<div class="gltag ko-row">참고용 대조 번역어 (용어집 · 정식 사전 번역어 아님)</div>';gl.forEach(d=>{out+=senseHtml(d,m[d.id],q,false)})}
+    return out+'</div>'+workHtml(hw)+'</article>';
   }
   let MMV={}; const IMG='https://abhidhana-img.buddha-dhamma.net/', SITE='https://abhidhana.buddha-dhamma.net/v/';
   const vn=b=>(MMV[b]&&MMV[b].n)||String(+b||b);
@@ -269,8 +390,21 @@ section.abbr h2{font-size:1.05rem;margin:0 0 8px}
   $('scanClose').addEventListener('click',()=>{$('scan').hidden=true});
   document.addEventListener('keydown',e=>{if($('scan').hidden)return;if(e.key==='Escape')$('scan').hidden=true;else if(e.key==='ArrowLeft'&&e.target.tagName!=='INPUT')showScan(scanB,scanP-1);else if(e.key==='ArrowRight'&&e.target.tagName!=='INPUT')showScan(scanB,scanP+1)});
   fetch('data/mmvols.json').then(r=>r.json()).then(v=>{MMV=v}).catch(()=>{});
+  // 묶음 사전(dicts.json 의 packed:true): 글자별 조각과 색인을 data/<id>/pack.json 한 파일에 둠 — 아티팩트 파일 수 한도(511) 때문
+  const PACKED=new Set(), packP={};
+  async function getJ(k){
+    if(cache[k]) return cache[k];
+    const i=k.indexOf('/'), id=k.slice(0,i), sl=k.slice(i+1);
+    if(PACKED.has(id)){
+      if(!packP[id]) packP[id]=fetch('data/'+id+'/pack.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+      let P; try{P=await packP[id]}catch(e){delete packP[id];throw e}
+      return cache[k]=P[sl]||[];
+    }
+    const r=await fetch('data/'+k+'.json'); if(!r.ok) throw new Error(r.status);
+    return cache[k]=await r.json();
+  }
   const FULL_EXT='.json.gz';
-  const fullBtn=(did,no)=>no?'<button type="button" class="fullbtn" data-d="'+did+'" data-n="'+no+'" aria-expanded="false">뜻 전체 보기</button>':'';
+  const fullBtn=(did,no)=>no&&!GLOSS.has(did)?'<button type="button" class="fullbtn" data-d="'+did+'" data-n="'+no+'" aria-expanded="false">뜻 전체 보기</button>':'';
   async function unzipJson(url){
     const res=await fetch(url); if(!res.ok) throw new Error(res.status);
     let b;
@@ -364,7 +498,7 @@ section.abbr h2{font-size:1.05rem;margin:0 0 8px}
   $('aiClose').addEventListener('click',()=>{if(aiCtl)aiCtl.abort();aiCtl=null;$('aiBox').hidden=true});
   function senseHtml(d,items,q,first){
     const cls='sense'+(first?' ko-row':'')+(items?'':' absent');
-    const tag='<span class="tag'+(d.lang==='한국어'?' ko':'')+(items?'':' none')+'">'+esc(d.short)+'</span>';
+    const tag='<span class="tag'+(d.lang==='한국어'||GLOSS.has(d.id)?' ko':'')+(items?'':' none')+'">'+esc(d.short)+'</span>';
     if(!items) return '<div class="'+cls+'">'+tag+'<span class="txt">이 사전에는 없음</span></div>';
     return '<div class="'+cls+'">'+tag+'<span class="txt">'+items.map(([num,h,gram,mean,keys,refs,no])=>{const ks=q&&keys?keys.filter(k=>fold(k).includes(q)):[];return '<span>'+(num?'<sup>'+esc(num)+'</sup>':'')+(gram?'<i>'+gramHtml(d.id,gram)+'</i>':'')+hi(mean,q)+(ks.length?'<span class="subs"><b>딸린 낱말</b>'+ks.slice(0,12).map(k=>hi(k,q)).join(' · ')+(ks.length>12?' …':'')+'</span>':'')+(d.id==='mm'?refHtml(refs):'')+fullBtn(d.id,no)+'</span>'}).join('')+'</span></div>';
   }
@@ -388,12 +522,13 @@ section.abbr h2{font-size:1.05rem;margin:0 0 8px}
   }
   async function render(){
     if(view==='abbr') return;
+    if(view==='all'&&wkF) return renderWork();
     const q0=fold($('q').value.trim()); const my=++searchSeq;
     browseAll=false;
     if(!q0&&cur==='*'){
       browseAll=true; data=[]; list=[]; shown=0;
       allQueue=lettersOf().filter(l=>l[2]>0).map(l=>l[1]);
-      $('count').textContent='모든 글자 '+(view==='all'?meta.all.count:dict.count).toLocaleString()+'개';
+      $('count').textContent='모든 글자 '+(view==='all'?meta.all.count:dict.count).toLocaleString()+'개'+(view==='gl'&&(glMin>1||glPub>=0)?' 가운데 고른 조건에 맞는 것만':'');
       if(view==='all') $('cards').innerHTML=''; else $('rows').innerHTML='';
       await more(); return;
     }
@@ -404,36 +539,39 @@ section.abbr h2{font-size:1.05rem;margin:0 0 8px}
       msg('모든 글자에서 찾는 중…');
       const key=view==='all'?'all':dict.id;
       try{
-        if(!cache[key+'/index']) cache[key+'/index']=await (await fetch('data/'+key+'/index.json')).json();
+        await getJ(key+'/index');
         const idx=cache[key+'/index'];
         const slugs=Object.keys(idx).filter(s=>('\n'+idx[s]).includes('\n'+q));
         if(slugs.length>12){ if(my===searchSeq){$('count').textContent='';msg('찾는 낱말이 너무 많습니다 ('+slugs.length+'개 글자). 조금 더 길게 넣어 주세요.')} return}
-        const parts=await Promise.all(slugs.map(async s=>{const k=key+'/'+s;if(!cache[k]) cache[k]=await (await fetch('data/'+k+'.json')).json();return cache[k]}));
+        const parts=await Promise.all(slugs.map(async s=>{const k=key+'/'+s;await getJ(k);return cache[k]}));
         if(my!==searchSeq) return;
         data=[].concat(...parts);
       }catch(e){msg(fail);return}
     }
     if(my!==searchSeq) return;
-    const [l0,q]=filter(); const l=q?l0:l0.filter(g=>g[1]!==null); list=l; shown=0;
-    const total=view==='all'?data.filter(g=>g[1]!==null).length:data.length;
+    const [l0,q]=filter(); let l=q?l0:l0.filter(g=>g[1]!==null); if(view==='gl') l=l.filter(glOk); list=l; shown=0;
+    const total=view==='all'?data.filter(g=>g[1]!==null).length:list.length;
     $('count').textContent=q?'전체에서 '+list.length.toLocaleString()+'개 찾음':total.toLocaleString()+'개';
     if(!list.length){msg(q?'모든 글자에서 찾아보았지만 이 낱말로 시작하는 표제어가 없습니다.':'이 글자에는 표제어가 없습니다.');return}
     if(view==='all') $('cards').innerHTML=''; else $('rows').innerHTML='';
+    if(view==='all'&&!q&&resumeAt){const i=list.findIndex(g=>g[0]===resumeAt);resumeAt=null;if(i>0){shown=Math.max(0,i-1);$('cards').innerHTML='<div class="resumebar">이 글자의 '+(shown+1).toLocaleString()+'번째 표제어부터 보여 줍니다. <button type="button" id="resumeTop">이 글자 처음부터 보기</button></div>'}}
     more();
   }
+  let resumeAt=null;
+  document.addEventListener('click',e=>{if(e.target.id==='resumeTop'){window.scrollTo(0,0);render()}});
   async function more(){
     const q=fold($('q').value.trim()), subs=$('showSubs').checked, etym=$('showEtym').checked;
     if(browseAll){
       const my=searchSeq, key=view==='all'?'all':dict.id;
       while(list.length<shown+PAGE&&allQueue.length){
         const k=key+'/'+allQueue[0];
-        try{ if(!cache[k]) cache[k]=await (await fetch('data/'+k+'.json')).json(); }catch(e){msg(fail);return}
+        try{ await getJ(k); }catch(e){msg(fail);return}
         if(my!==searchSeq||!browseAll) return;
-        allQueue.shift(); for(const x of cache[k]) if(view!=='all'||x[1]!==null) list.push(x);
+        allQueue.shift(); for(const x of cache[k]) if((view!=='all'||x[1]!==null)&&(view!=='gl'||glOk(x))) list.push(x);
       }
     }
     const part=list.slice(shown,shown+PAGE); shown+=part.length;
-    if(view==='all') $('cards').insertAdjacentHTML('beforeend',part.map(g=>cardHtml(g,q)).join(''));
+    if(view==='all'){$('cards').insertAdjacentHTML('beforeend',part.map(g=>cardHtml(g,q)).join(''));paintWork()}
     else $('rows').insertAdjacentHTML('beforeend',part.map(r=>rowHtml(r,q,subs,etym)).join(''));
     const left=browseAll&&allQueue.length;
     $('more').hidden=shown>=list.length&&!left;
@@ -446,26 +584,263 @@ section.abbr h2{font-size:1.05rem;margin:0 0 8px}
       return '<section class="abbr"><h2>'+esc(d.name)+'</h2><div class="tablebox"><table><thead><tr><th>약어</th><th>뜻</th><th>원어</th></tr></thead><tbody>'+rows.map(([a,k,e])=>'<tr><td class="hw">'+esc(a)+'</td><td>'+esc(k)+'</td><td class="gram">'+esc(e==='?'?'':e)+'</td></tr>').join('')+'</tbody></table></div></section>';
     }).join('');
   }
+  // ── 고요한소리 정식 번역어 작업 칸 · 교정 의견 (초대받은 사람들이 함께 쓰는 저장소)
+  //   ko/<표제어키>    : 지금 정식 번역어 {hw,text,by,at,hist:[{text,by,at}]}  (by 는 사람 id 만 저장)
+  //   notes/<자동 id>  : 교정 의견 {k,hw,text,by,at}
+  const W={db:null,user:null,me:null,canW:null,ko:new Map(),notes:new Map(),state:'wait'};
+  const wkey=hw=>{let x='h';for(const b of new TextEncoder().encode(hw))x+=b.toString(16).padStart(2,'0');return x.slice(0,199)};
+  const wtime=at=>{try{return new Date(at).toLocaleString('ko-KR',{year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
+  function workHtml(hw){
+    return '<section class="work" data-hw="'+esc(hw)+'"><div class="wk-ko"><h4>고요한소리 사전 번역어 <small>작업 칸 · 여기에 적은 번역어가 사전에 들어갈 번역어입니다</small></h4>'
+      +'<div class="wk-cur none">불러오는 중…</div><div class="wk-form"><input type="text" class="wk-in" maxlength="300" placeholder="사전 번역어를 적으세요" aria-label="'+esc(hw)+' 사전 번역어"><button type="button" class="wk-save">저장</button></div><div class="wk-meta"></div><details class="wk-log"><summary>이 표제어의 작업 기록 보기</summary><ol><li>불러오는 중…</li></ol></details></div>'
+      +'<div class="wk-notes"><h4>교정 의견 <small>누가 언제 적었는지 함께 남습니다</small></h4><ul class="wk-list"><li class="none">불러오는 중…</li></ul><div class="wk-form"><textarea class="wk-nin" rows="2" maxlength="2000" placeholder="이 번역어에 대한 의견을 적으세요" aria-label="'+esc(hw)+' 교정 의견"></textarea><button type="button" class="wk-add">의견 남기기</button></div></div>'
+      +'<div class="wk-note"></div></section>';
+  }
+  let wkPaint=0;
+  function paintWork(){cancelAnimationFrame(wkPaint);wkPaint=requestAnimationFrame(paintWorkNow)}
+  async function paintWorkNow(){
+    const boxes=[...document.querySelectorAll('#cards .work')]; if(!boxes.length) return;
+    const ids=new Set();
+    for(const b of boxes){const k=wkey(b.dataset.hw),d=W.ko.get(k);if(d){ids.add(d.by);(d.hist||[]).forEach(h=>ids.add(h.by))}(W.notes.get(k)||[]).forEach(n=>ids.add(n.by))}
+    ids.delete(undefined);ids.delete(null);
+    let ps={}; if(W.user&&ids.size){try{ps=await W.user.profiles([...ids])}catch(e){ps={}}}
+    const who=id=>{const n=(ps[id]&&ps[id].name)||'';return id&&id===W.me?(n?n+' (나)':'나'):n||'이름을 알 수 없는 분'};
+    const off=W.state==='off', ro=off||W.canW===false;
+    const note=off?'이 칸은 Claude 작업 페이지에 로그인해서 열었을 때만 적고 볼 수 있습니다.':W.state==='fail'?'저장소에 연결하지 못했습니다. 페이지를 새로 열어 보세요.':W.state==='slow'?'저장소에 아직 연결 중입니다. 보이는 내용이 최신이 아닐 수 있습니다.':W.canW===false?'보기 권한만 있어서 적을 수는 없습니다. 페이지 주인에게 \'참여자\' 이상 권한을 받으면 적을 수 있습니다.':'';
+    for(const b of boxes){
+      const k=wkey(b.dataset.hw), d=W.ko.get(k), ns=W.notes.get(k)||[];
+      const cur=b.querySelector('.wk-cur'), inp=b.querySelector('.wk-in');
+      if(off){cur.className='wk-cur none';cur.textContent='—'}
+      else if(W.state==='wait'){cur.className='wk-cur none';cur.textContent='불러오는 중…'}
+      else if(d&&d.text){cur.className='wk-cur';cur.textContent=d.text}
+      else{cur.className='wk-cur none';cur.textContent='아직 사전 번역어가 없습니다.'}
+      if(document.activeElement!==inp&&!inp.dataset.dirty) inp.value=d&&d.text||'';
+      b.querySelector('.wk-save').textContent=d&&d.text?'고쳐서 저장':'저장';
+      b.querySelector('.wk-meta').textContent=d&&d.at?'마지막 저장: '+who(d.by)+' · '+wtime(d.at):'';
+      const ul=b.querySelector('.wk-list');
+      if(ul.contains(document.activeElement)&&document.activeElement.classList.contains('wk-ein')) continue;
+      ul.innerHTML=off?'<li class="none">—</li>':W.state==='wait'?'<li class="none">불러오는 중…</li>':ns.length?ns.map(n=>{const mine=n.by&&n.by===W.me&&!ro;
+        if(mine&&W.editing===n.id) return '<li><span class="who"><b>'+esc(who(n.by))+'</b> · '+esc(wtime(n.at))+'</span><div class="wk-edit"><textarea class="wk-ein" rows="3" maxlength="2000" data-id="'+esc(n.id)+'">'+esc(W.editDraft!=null?W.editDraft:n.text)+'</textarea><div><button type="button" class="ned-save" data-id="'+esc(n.id)+'">고친 의견 저장</button><button type="button" class="ned-cancel">그만두기</button></div></div></li>';
+        return '<li><span class="who"><b>'+esc(who(n.by))+'</b> · '+esc(wtime(n.at))+(n.editedAt?'<span class="edited">(고침 '+esc(wtime(n.editedAt))+')</span>':'')+(mine?'<button type="button" class="act ned" data-id="'+esc(n.id)+'">고치기</button><button type="button" class="del" data-id="'+esc(n.id)+'">지우기</button>':'')+'</span>'+esc(n.text)+'</li>'}).join(''):'<li class="none">아직 의견이 없습니다.</li>';
+      b.querySelectorAll('input,textarea,button.wk-save,button.wk-add').forEach(x=>x.disabled=ro||W.state==='wait');
+      b.querySelector('.wk-note').textContent=note;
+    }
+  }
+  function workFail(b,e){b.querySelector('.wk-note').textContent=e&&e.code==='quota_exceeded'?'저장소가 가득 차서 저장하지 못했습니다. Claude에게 알려 주세요.':e&&e.code==='invalid_argument'?'저장할 권한이 없어 저장하지 못했습니다.':'저장하지 못했습니다. 잠시 뒤 다시 눌러 보세요.'}
+  $('cards').addEventListener('input',e=>{if(e.target.classList.contains('wk-in')) e.target.dataset.dirty='1'; if(e.target.classList.contains('wk-ein')) W.editDraft=e.target.value});
+  // 작업 기록: log/<자동 id> {k,hw,kind,from,to,by,at}
+  async function wlog(x){try{await W.db.collection('log').add(Object.assign(x,{by:W.me,at:Date.now()}))}catch(e){}}
+  const logLine=(x,who,withHw)=>'<li><span class="lg-when">'+esc(wtime(x.at))+'</span> <span class="lg-who">'+esc(who(x.by))+'</span><span class="lg-kind">'+esc(x.kind||'')+'</span>'
+    +(withHw?'<button type="button" class="lg-hw" data-hw="'+esc(x.hw||'')+'" title="이 표제어로 가서 봅니다">'+esc(x.hw||'')+'</button> ':'')
+    +(x.from?'<span class="lg-from">'+esc(x.from)+'</span>'+(x.to?' → ':''):'')+(x.to?esc(x.to):'')+(x.id&&x.by&&x.by===W.me&&W.canW!==false?' <button type="button" class="act lgdel" data-id="'+esc(x.id)+'" title="내가 남긴 이 기록만 지웁니다">기록 지우기</button>':'')+'</li>';
+  async function whoFn(list){const ids=[...new Set(list.map(x=>x.by).filter(Boolean))];let ps={};if(W.user&&ids.length){try{ps=await W.user.profiles(ids)}catch(e){}}
+    return id=>{const n=(ps[id]&&ps[id].name)||'';return id&&id===W.me?(n?n+' (나)':'나'):n||'이름을 알 수 없는 분'}}
+  async function refreshBoxLog(b){
+    const det=b.querySelector('.wk-log'); if(!det||!det.open) return; const ol=det.querySelector('ol');
+    if(!W.db){ol.innerHTML='<li>이 기록은 Claude 작업 페이지에 로그인해서 열었을 때만 볼 수 있습니다.</li>';return}
+    try{const s=await W.db.collection('log').where('k','==',wkey(b.dataset.hw)).get();
+      const xs=s.docs.map(d=>Object.assign({id:d.id},d.data())).sort((p,q)=>(q.at||0)-(p.at||0)); const who=await whoFn(xs);
+      ol.innerHTML=xs.length?xs.map(x=>logLine(x,who,false)).join(''):'<li>아직 기록이 없습니다.</li>'}
+    catch(e){ol.innerHTML='<li>기록을 불러오지 못했습니다.</li>'}
+  }
+  $('cards').addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('wk-log')) refreshBoxLog(e.target.closest('.work'))},true);
+  // 전체 최근 작업 기록
+  let logUnsub=null, logXs=[];
+  async function drawLog(){const who=await whoFn(logXs);$('wkLogList').innerHTML=!W.db?'<li>이 기록은 Claude 작업 페이지에 로그인해서 열었을 때만 볼 수 있습니다.</li>':logXs.length?logXs.map(x=>logLine(x,who,true)).join(''):'<li>아직 기록이 없습니다.</li>'}
+  function showLog(on){
+    $('wkLog').hidden=!on; $('wkLogBtn').setAttribute('aria-expanded',String(on));
+    if(on&&!logUnsub&&W.db){$('wkLogList').innerHTML='<li>불러오는 중…</li>';logUnsub=W.db.collection('log').orderBy('at','desc').limit(300).onSnapshot(s=>{logXs=s.docs.map(d=>Object.assign({id:d.id},d.data()));drawLog()},()=>{$('wkLogList').innerHTML='<li>기록을 불러오지 못했습니다.</li>';logUnsub=null})}
+    else if(on) drawLog();
+    if(!on&&logUnsub){logUnsub();logUnsub=null}
+  }
+  $('wkLogBtn').addEventListener('click',()=>showLog($('wkLog').hidden));
+  $('wkLogClose').addEventListener('click',()=>showLog(false));
+  async function delLog(bt){if(!W.db||!confirmDel(bt,'기록 지우기'))return;bt.disabled=true;try{await W.db.collection('log').doc(bt.dataset.id).delete();const box=bt.closest('.work');if(box)refreshBoxLog(box)}catch(e){bt.disabled=false;bt.textContent='지우지 못했습니다'}}
+  document.addEventListener('click',e=>{const b=e.target.closest('.lgdel');if(b){e.stopPropagation();delLog(b)}},true);
+  $('wkLogList').addEventListener('click',e=>{const b=e.target.closest('.lg-hw');if(!b)return;showLog(false);setWk(0);go('all',null,'*').then(()=>{$('q').value=b.dataset.hw;render();window.scrollTo(0,0)})});
+  // 사전 번역어 넣은 것만 / 그 가운데 교정 의견 있는 것만 모아 보기
+  let wkF=0, wkSig='';
+  $('wkF').addEventListener('change',()=>{wkF=+$('wkF').value;render()});
+  function letterSlugOf(hw){const h=hw.toLowerCase().replace(/^[^a-zāīūṅñṭḍṇḷṃ]+/,'');let best=null;for(const [l,sl] of meta.all.letters){if(h.startsWith(l)&&(!best||l.length>best[0].length))best=[l,sl]}return best&&best[1]}
+  //   wkF 1 최근 사전 번역(번역어 저장 시각 순) · 2 최근 교정 의견(의견 시각 순) · 3 사전 번역어 있는 항목(자모 순) · 4 교정 의견 있는 항목(자모 순)
+  const WKN=['','최근 사전 번역','최근 교정 의견','사전 번역어 있는 항목','교정 의견 있는 항목'];
+  function workKeys(){
+    const q=fold($('q').value.trim()), ko=wkF===1||wkF===3;
+    let ks;
+    if(ko) ks=[...W.ko].filter(([k,d])=>d&&d.text&&d.hw).map(([k,d])=>[k,d.hw,d.at||0]);
+    else ks=[...W.notes].filter(([k,a])=>a.length).map(([k,a])=>[k,(W.ko.get(k)&&W.ko.get(k).hw)||a[0].hw,Math.max(...a.map(n=>n.editedAt||n.at||0))]);
+    ks=ks.filter(x=>x[1]);
+    if(q) ks=ks.filter(([k,hw])=>fold(hw).includes(q)||fold((W.ko.get(k)&&W.ko.get(k).text)||'').includes(q)||(W.notes.get(k)||[]).some(n=>fold(n.text||'').includes(q)));
+    return ks.sort((a,b)=>b[2]-a[2]);
+  }
+  async function renderWork(){
+    const my=++searchSeq; browseAll=false; $('more').hidden=true;
+    if(W.state==='off'){$('count').textContent='';msg('이 모아 보기는 Claude 작업 페이지에 로그인해서 열었을 때만 쓸 수 있습니다.');return}
+    if(W.state==='wait'){$('count').textContent='';msg('불러오는 중…');return}
+    const ks=workKeys(); wkSig=ks.map(x=>x[0]).join(',');
+    const alpha=wkF>=3;
+    $('count').textContent=WKN[wkF]+' '+ks.length.toLocaleString()+'개 · '+(alpha?'자모 순':'최근 것부터');
+    if(!ks.length){msg(wkF===1||wkF===3?'아직 사전 번역어를 넣은 표제어가 없습니다.':'아직 교정 의견이 달린 표제어가 없습니다.');return}
+    const need=[...new Set(ks.map(([k,hw])=>letterSlugOf(hw)).filter(Boolean))];
+    for(const sl of need){const kk='all/'+sl;try{if(!cache[kk])cache[kk]=await (await fetch('data/'+kk+'.json')).json()}catch(e){}}
+    if(my!==searchSeq) return;
+    const q=fold($('q').value.trim());
+    const LI=new Map(meta.all.letters.map((l,i)=>[l[1],i]));
+    let rows=ks.map(([k,hw])=>{const sl=letterSlugOf(hw),arr=sl&&Array.isArray(cache['all/'+sl])?cache['all/'+sl]:[];const i=arr.findIndex(x=>x[0]===hw&&x[1]!==null);return {hw,g:i>=0?arr[i]:null,o:[LI.has(sl)?LI.get(sl):999,i<0?1e9:i]}});
+    if(alpha) rows.sort((a,b)=>a.o[0]-b.o[0]||a.o[1]-b.o[1]||a.hw.localeCompare(b.hw));
+    $('cards').innerHTML=rows.map(({hw,g})=>g?cardHtml(g,q):'<article class="card"><h3>'+esc(hw)+'</h3><div class="senses"><div class="sense absent"><span class="tag none">사전</span><span class="txt">사전 목록에서 이 표제어를 찾지 못했습니다.</span></div></div>'+workHtml(hw)+'</article>').join('');
+    paintWork();
+  }
+  function setWk(m){wkF=m;$('wkF').value=String(m);$('vWork').classList.toggle('on',m>0);document.querySelectorAll('#wkMenu button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.m===String(m)&&m>0)))}
+  $('wkF').addEventListener('change',()=>setWk(wkF));
+  $('vWork').addEventListener('click',()=>{const open=$('wkMenu').hidden;$('wkMenu').hidden=!open;$('vWork').setAttribute('aria-expanded',String(open));$('wkMenuNote').textContent=W.state==='off'?'최근 작업은 Claude 작업 페이지에 로그인해서 열었을 때만 쓸 수 있습니다.':''});
+  $('wkMenu').addEventListener('click',async e=>{
+    const b=e.target.closest('button[data-m]'); if(!b) return;
+    const m=b.dataset.m;
+    if(m==='resume'){await resumeWork();return}
+    if(m==='log'){$('wkMenu').hidden=true;$('vWork').setAttribute('aria-expanded','false');showLog(true);$('wkLog').scrollIntoView({block:'start'});return}
+    setWk(+m); $('q').value='';
+    $('wkMenu').hidden=true; $('vWork').setAttribute('aria-expanded','false');
+    if(view!=='all') await go('all',null,cur); else render();
+    window.scrollTo(0,0);
+  });
+  // 내가 가장 최근에 손댄 표제어를 찾아, 그 글자의 전체 목록에서 그 자리로 간다 (그 아래로 이어서 작업)
+  async function myLastHw(){
+    if(!W.db||!W.me) return null;
+    let best=null; const see=(hw,at)=>{if(hw&&at&&(!best||at>best.at))best={hw,at}};
+    for(const d of W.ko.values()) if(d.by===W.me) see(d.hw,d.at);
+    for(const a of W.notes.values()) for(const n of a) if(n.by===W.me) see(n.hw,n.editedAt||n.at);
+    try{const s=await W.db.collection('log').where('by','==',W.me).get();s.docs.forEach(d=>{const x=d.data();see(x.hw,x.at)})}catch(e){}
+    return best&&best.hw;
+  }
+  async function resumeWork(){
+    const note=$('wkMenuNote');
+    if(W.state==='off'){note.textContent='최근 작업은 Claude 작업 페이지에 로그인해서 열었을 때만 쓸 수 있습니다.';return}
+    note.textContent='최근에 작업한 표제어를 찾는 중…';
+    const hw=await myLastHw();
+    if(!hw){note.textContent='아직 내가 작업한 표제어가 없습니다.';return}
+    const sl=letterSlugOf(hw); if(!sl){note.textContent='표제어 '+hw+' 의 자리를 찾지 못했습니다.';return}
+    note.textContent=hw+' 자리로 가는 중…';
+    setWk(0); $('q').value=''; resumeAt=hw;
+    await go('all',null,sl);
+    for(let i=0;i<50&&!document.querySelector('#cards .work');i++) await new Promise(r=>setTimeout(r,100));
+    const find=()=>[...document.querySelectorAll('#cards .work')].find(w=>w.dataset.hw===hw);
+    let el=find(), guard=0;
+    while(!el&&!$('more').hidden&&guard++<200){await more();el=find()}
+    $('wkMenu').hidden=true; $('vWork').setAttribute('aria-expanded','false'); note.textContent='';
+    if(!el){$('count').textContent='최근에 작업한 '+hw+' 를 목록에서 찾지 못했습니다';return}
+    const card=el.closest('.card'); card.scrollIntoView({block:'start'}); window.scrollBy(0,-((parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--railh'))||0)+8));
+    card.classList.add('flash'); setTimeout(()=>card.classList.remove('flash'),2500);
+  }
+  // 모아 보기 중에 다른 사람이 새로 넣거나 의견을 달면, 적는 중이 아닐 때 목록을 새로 그린다
+  function workListChanged(){if(view!=='all'||!wkF) return; const sig=workKeys().map(x=>x[0]).join(','); if(sig===wkSig) return; const a=document.activeElement; if(a&&$('cards').contains(a)&&/^(INPUT|TEXTAREA)$/.test(a.tagName)) return; renderWork()}
+  $('cards').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('wk-in')){e.preventDefault();e.target.closest('.work').querySelector('.wk-save').click()}});
+  $('cards').addEventListener('click',async e=>{
+    const bt=e.target.closest('.work button'); if(!bt||!W.db) return;
+    const b=bt.closest('.work'), hw=b.dataset.hw, k=wkey(hw);
+    if(bt.classList.contains('wk-save')){
+      const inp=b.querySelector('.wk-in'), text=inp.value.trim(), d=W.ko.get(k);
+      if(d&&d.text===text){delete inp.dataset.dirty;return}
+      if(!text&&!(d&&d.text)) return;
+      bt.disabled=true;
+      const hist=d&&d.text?[{text:d.text,by:d.by||null,at:d.at||0}].concat(d.hist||[]).slice(0,20):(d&&d.hist)||[];
+      try{await W.db.collection('ko').doc(k).set({hw,text,by:W.me,at:Date.now(),hist});delete inp.dataset.dirty;b.querySelector('.wk-note').textContent='';
+        await wlog({k,hw,kind:d&&d.text?(text?'번역어 고침':'번역어 지움'):'번역어 넣음',from:d&&d.text||'',to:text});refreshBoxLog(b)}catch(err){workFail(b,err)}
+      bt.disabled=false; paintWork();
+    }else if(bt.classList.contains('wk-add')){
+      const ta=b.querySelector('.wk-nin'), text=ta.value.trim(); if(!text) return;
+      bt.disabled=true;
+      try{await W.db.collection('notes').add({k,hw,text,by:W.me,at:Date.now()});ta.value='';b.querySelector('.wk-note').textContent='';
+        await wlog({k,hw,kind:'의견 남김',from:'',to:text});refreshBoxLog(b)}catch(err){workFail(b,err)}
+      bt.disabled=false;
+    }else if(bt.classList.contains('del')){
+      if(!confirmDel(bt)) return;
+      const n=(W.notes.get(k)||[]).find(x=>x.id===bt.dataset.id);
+      try{await W.db.collection('notes').doc(bt.dataset.id).delete();await wlog({k,hw,kind:'의견 지움',from:n&&n.text||'',to:''});refreshBoxLog(b)}catch(err){workFail(b,err)}
+    }else if(bt.classList.contains('ned')){
+      W.editing=bt.dataset.id; W.editDraft=null; paintWorkNow().then(()=>{const t=b.querySelector('.wk-ein');if(t){t.focus();t.setSelectionRange(t.value.length,t.value.length)}});
+    }else if(bt.classList.contains('ned-cancel')){
+      W.editing=null; W.editDraft=null; if(document.activeElement)document.activeElement.blur(); paintWork();
+    }else if(bt.classList.contains('ned-save')){
+      const n=(W.notes.get(k)||[]).find(x=>x.id===bt.dataset.id), t=b.querySelector('.wk-ein'), text=t?t.value.trim():'';
+      if(!n||!text) return;
+      if(text===n.text){W.editing=null;W.editDraft=null;paintWork();return}
+      bt.disabled=true;
+      try{await W.db.collection('notes').doc(n.id).set({k:n.k,hw:n.hw,text,by:n.by,at:n.at,editedAt:Date.now()});await wlog({k,hw,kind:'의견 고침',from:n.text,to:text});W.editing=null;W.editDraft=null;refreshBoxLog(b)}catch(err){workFail(b,err);bt.disabled=false}
+      if(document.activeElement)document.activeElement.blur(); paintWork();
+    }
+  });
+  // 지우기는 한 번 더 눌러야 지워진다 (창을 띄우지 않음)
+  function confirmDel(bt,label){if(bt.dataset.sure){return true}bt.dataset.sure='1';bt.textContent='한 번 더 누르면 지워집니다';setTimeout(()=>{if(bt.isConnected){delete bt.dataset.sure;bt.textContent=label||'지우기'}},4000);return false}
+  async function initWork(){
+    let tries=0; while(!(window.claude&&window.claude.use)&&tries<15){await new Promise(r=>setTimeout(r,200));tries++}
+    if(!(window.claude&&window.claude.use)){W.state='off';if(view==='all'&&wkF)renderWork();return paintWork()}
+    const [db,user]=await Promise.all([window.claude.use('db').catch(()=>null),window.claude.use('user').catch(()=>null)]);
+    if(!db){W.state='off';if(view==='all'&&wkF)renderWork();return paintWork()}
+    W.db=db; W.user=user;
+    if(user){try{W.me=await user.id()}catch(e){} try{W.canW=await user.can('data.write')}catch(e){}}
+    let got=0; const timer=setTimeout(()=>{if(W.state==='wait'){W.state='slow';paintWork()}},10000);
+    const ok=s=>{if(!s.metadata.fromCache&&++got>=2){clearTimeout(timer);if(W.state!=='fail')W.state='ok'}else if(W.state==='wait'&&got>=1)W.state='ok'};
+    const bad=()=>{clearTimeout(timer);W.state='fail';paintWork()};
+    db.collection('ko').onSnapshot(s=>{const was=W.state;W.ko=new Map(s.docs.map(d=>[d.id,d.data()]));ok(s);if(was==='wait'&&view==='all'&&wkF)renderWork();else workListChanged();paintWork()},bad);
+    db.collection('notes').onSnapshot(s=>{const m=new Map();for(const d of s.docs){const x=d.data();if(!x||!x.k)continue;if(!m.has(x.k))m.set(x.k,[]);m.get(x.k).push(Object.assign({id:d.id},x))}m.forEach(a=>a.sort((p,q)=>(p.at||0)-(q.at||0)));W.notes=m;ok(s);workListChanged();paintWork()},bad);
+  }
+  initWork();
+  // 결과 목록 글자 크기 (이 브라우저에만 기억)
+  const FZ=[0.8,0.9,1,1.15,1.3,1.5,1.75];
+  let fzI=FZ.indexOf(+load('pp-fz')); if(fzI<0) fzI=2;
+  function setFz(i){fzI=Math.max(0,Math.min(FZ.length-1,i));document.documentElement.style.setProperty('--fz',FZ[fzI]);$('fzVal').textContent=Math.round(FZ[fzI]*100)+'%';$('fzDown').disabled=fzI===0;$('fzUp').disabled=fzI===FZ.length-1;store('pp-fz',String(FZ[fzI]))}
+  $('fzDown').addEventListener('click',()=>setFz(fzI-1));$('fzUp').addEventListener('click',()=>setFz(fzI+1));$('fzVal').addEventListener('dblclick',()=>setFz(2));
+  setFz(fzI);
+  // 합쳐서 비교: 뜻을 보여 줄 사전 고르기 (이 브라우저에 기억)
+  let HIDE=new Set(); try{HIDE=new Set(JSON.parse(load('pp-hideD')||'[]'))}catch(e){HIDE=new Set()}
+  function drawPick(){
+    if(!dicts.length) return;
+    const main=dicts.filter(d=>!GLOSS.has(d.id)), gls=dicts.filter(d=>GLOSS.has(d.id));
+    const cb=d=>'<label><input type="checkbox" data-id="'+esc(d.id)+'"'+(HIDE.has(d.id)?'':' checked')+'> '+esc(d.name)+'</label>';
+    $('dpickList').innerHTML=main.map(cb).join('')+(gls.length?'<div class="grp">참고용 출판사 용어집</div>'+gls.map(cb).join(''):'');
+    const n=dicts.filter(d=>!HIDE.has(d.id)).length;
+    $('dpickSum').textContent=HIDE.size?'사전 고르기 ('+n+'/'+dicts.length+')':'사전 고르기 (모두)';
+    $('dpick').classList.toggle('on',HIDE.size>0);
+  }
+  $('dpickList').addEventListener('change',e=>{const c=e.target.closest('input[type=checkbox]');if(!c)return;if(c.checked)HIDE.delete(c.dataset.id);else HIDE.add(c.dataset.id);store('pp-hideD',JSON.stringify([...HIDE]));drawPick();if(view==='all')render()});
+  $('dpickAll').addEventListener('click',()=>{HIDE.clear();store('pp-hideD','[]');drawPick();if(view==='all')render()});
+  $('dpickNone').addEventListener('click',()=>{HIDE=new Set(dicts.map(d=>d.id));store('pp-hideD',JSON.stringify([...HIDE]));drawPick();if(view==='all')render()});
+  $('dpickClose').addEventListener('click',()=>{$('dpick').open=false});
+  document.addEventListener('click',e=>{if($('dpick').open&&!$('dpick').contains(e.target))$('dpick').open=false});
+  const railH=()=>{const r=document.querySelector('.rail');document.documentElement.style.setProperty('--railh',(r&&!r.hidden?r.getBoundingClientRect().height:0)+'px')};
+  window.addEventListener('resize',railH); try{new ResizeObserver(railH).observe(document.querySelector('.rail'))}catch(e){}
+  const tabB=d=>'<button type="button" role="tab" data-id="'+d.id+'">'+esc(d.name)+'<small>'+d.count.toLocaleString()+'</small></button>';
   function drawChrome(){
-    $('vDict').setAttribute('aria-selected',view==='dict');$('vAll').setAttribute('aria-selected',view==='all');$('vAbbr').setAttribute('aria-selected',view==='abbr');
+    const glTab=view==='gl'||(view==='dict'&&dict&&GLOSS.has(dict.id));
+    $('dicts').innerHTML=glTab?(meta.gloss?tabB({id:'gl',name:'네 곳 모아 보기',count:meta.gloss.count}):'')+dicts.filter(d=>GLOSS.has(d.id)).map(tabB).join('')+'<span class="dsep">모두 참고용 대조 번역어입니다 (사전에 정식으로 넣을 번역어가 아님)</span>'
+      :dicts.filter(d=>!GLOSS.has(d.id)).map(tabB).join('');
+    $('vDict').setAttribute('aria-selected',view==='dict'&&!glTab);$('vGl').setAttribute('aria-selected',glTab);$('glMin').hidden=view!=='gl';$('glPub').hidden=view!=='gl';document.querySelector('.viewmode').hidden=view==='gl'||(view==='dict'&&!!dict&&GLOSS.has(dict.id));$('vAll').setAttribute('aria-selected',view==='all');$('vAbbr').setAttribute('aria-selected',view==='abbr');
+    $('wkF').hidden=view!=='all';$('dpick').hidden=view!=='all';if(view==='all')drawPick();$('wkLogBtn').hidden=true;
     const ab=view==='abbr';
     $('abbrBox').hidden=!ab; document.querySelector('.rail').hidden=ab; $('src').hidden=ab;
     if(ab){$('dicts').hidden=true;$('cards').hidden=true;$('tablebox').hidden=true;$('more').hidden=true;drawAbbr();return}
     $('dicts').hidden=view==='all';
     $('cards').hidden=view!=='all';$('tablebox').hidden=view==='all';
-    document.querySelectorAll('.tools label').forEach(l=>l.hidden=view==='all');
+    document.querySelectorAll('.tools>label').forEach(l=>l.hidden=view==='all'||view==='gl'||GLOSS.has(dict&&dict.id));
+    document.querySelector('#tablebox table').classList.toggle('gltab',view==='gl');
+    document.querySelector('#tablebox table').classList.toggle('glossd',view==='dict'&&!!dict&&GLOSS.has(dict.id));
+    $('thead').innerHTML=view==='gl'?'<tr><th>순번</th><th>빠알리어</th>'+dict.cols.map((c,i)=>glPub>=0&&i!==glPub?'':'<th>'+esc(c)+'</th>').join('')+'</tr>':'<tr><th>순번</th><th>표제어</th><th>품사</th><th id="meanHead">뜻 (첫 줄)</th></tr>';
     document.querySelectorAll('#dicts button').forEach(b=>b.setAttribute('aria-selected',dict&&b.dataset.id===dict.id?'true':'false'));
     if(view==='all'){
-      $('src').textContent='모든 사전의 표제어 '+meta.all.count.toLocaleString()+'개를 철자가 같은 것끼리 묶었습니다. '+Object.keys(meta.all.overlap).filter(k=>k>1).sort((x,y)=>y-x).map(k=>k+'개 사전에 함께 있는 표제어 '+meta.all.overlap[k].toLocaleString()+'개').join(', ')+'. 출처: '+dicts.map(d=>d.short+' ('+d.license+')').join(' · ');
+      $('src').textContent='모든 사전의 표제어 '+meta.all.count.toLocaleString()+'개를 철자가 같은 것끼리 묶었습니다. '+Object.keys(meta.all.overlap).filter(k=>k>1).sort((x,y)=>y-x).map(k=>k+'개 사전에 함께 있는 표제어 '+meta.all.overlap[k].toLocaleString()+'개').join(', ')+'. 출처: '+dicts.filter(d=>!GLOSS.has(d.id)).map(d=>d.short+' ('+d.license+')').join(' · ')+(GLOSS.size?' · 출판사 용어집 '+GLOSS.size+'곳은 참고용 대조 번역어로만 붙였습니다(정식 사전 번역어 아님)':'');
+    }else if(view==='gl'){
+      $('src').textContent='네 곳 용어집의 번역어를 빠알리어 한 줄에 나란히 놓았습니다. 표제어 '+dict.count.toLocaleString()+'개 · '+Object.keys(dict.overlap).sort((x,y)=>y-x).map(k=>k+'곳에 실린 것 '+dict.overlap[k].toLocaleString()+'개').join(', ')+'. 모두 '+dict.license+'. 출처: '+dict.source;
     }else{
       $('src').textContent=dict.source+' · '+dict.license+(dict.id==='mm'?' · 쪽 정보(권·쪽·PDF 쪽)와 원본 쪽 사진: Tipiṭaka Pāḷi-Myanmā Abhidhāna — digitised, IEBH / BTHAR (쪽 정보 CC BY-SA 4.0) · 디지털판에 뜻이 없는 항목은 같은 곳의 OCR 뜻풀이로 채움 — 교정 안 됨, 원본 사진과 대조 필요':'');
-      $('meanHead').textContent=dict.lang+' 뜻';
+      $('meanHead').textContent=GLOSS.has(dict.id)?dict.short+' 번역어':dict.lang+' 뜻';
     }
     $('letters').innerHTML='<button type="button" data-slug="*" class="allbtn">전체<small>모든 글자</small></button>'+lettersOf().filter(l=>l[0]!=='ṃ').map(([l,s,n])=>'<button type="button" data-slug="'+s+'"'+(n?'':' disabled title="이 글자로 시작하는 표제어가 없습니다"')+'>'+esc(l)+'<small>'+n.toLocaleString()+'</small></button>').join('');
   }
   async function go(v,id,slug){
-    view=v==='all'?'all':v==='abbr'?'abbr':'dict';
-    if(view==='dict') dict=dicts.find(d=>d.id===id)||dict||dicts[0];
+    view=v==='all'?'all':v==='abbr'?'abbr':v==='gl'?'gl':'dict';
+    if(view==='dict') dict=dicts.find(d=>d.id===id)||(dict&&dict.id!=='gl'?dict:null)||dicts[0];
+    if(view==='gl') dict=meta.gloss;
     drawChrome();
     if(view==='abbr'){if(location.hash!=='#abbr') history.replaceState(null,'','#abbr');return}
     const L=lettersOf(); const pickL=(slug==='*'||slug==='all')?['*','*',1]:L.find(l=>l[1]===slug&&l[2]>0)||L.find(l=>l[1]===cur&&l[2]>0)||L.find(l=>l[2]>0);
@@ -476,29 +851,34 @@ section.abbr h2{font-size:1.05rem;margin:0 0 8px}
     msg('불러오는 중…');
     try{
       const k=(view==='all'?'all':dict.id)+'/'+cur;
-      if(!cache[k]) cache[k]=await (await fetch('data/'+k+'.json')).json();
+      await getJ(k);
       letterData=cache[k]; render();
     }catch(e){msg(fail)}
   }
   function fromHash(){const h=location.hash.slice(1);const i=h.indexOf('-');return i>0?[h.slice(0,i),h.slice(i+1)]:[h||null,null]}
-  function nav(target,slug,clear){if(clear) $('q').value=''; if(target==='all') go('all',null,slug); else if(target==='abbr') go('abbr'); else go('dict',target,slug)}
+  function nav(target,slug,clear){if(clear) $('q').value=''; if(target==='all') go('all',null,slug); else if(target==='abbr') go('abbr'); else if(target==='gl'&&meta.gloss) go('gl',null,slug); else go('dict',target,slug)}
   ['showSubs','showEtym'].forEach(id=>{$(id).checked=load('pp-'+id)==='1';$(id).addEventListener('change',()=>{store('pp-'+id,$(id).checked?'1':'0');render()})});
   let t; $('q').addEventListener('input',()=>{clearTimeout(t);t=setTimeout(render,200)});
   $('moreBtn').addEventListener('click',more);
   $('cards').addEventListener('click',e=>{const b=e.target.closest('.jump');if(!b)return;go('all',null,b.dataset.slug).then(()=>{$('q').value=b.dataset.hw;render();window.scrollTo(0,0)})});
-  window.addEventListener('hashchange',()=>{const [d,s]=fromHash();const curKey=view==='all'?'all':dict&&dict.id;if(d!==curKey||(s==='all'?'*':s)!==cur) nav(d,s)});
+  window.addEventListener('hashchange',()=>{const [d,s]=fromHash();const curKey=view==='all'?'all':view==='abbr'?'abbr':dict&&dict.id;if(d!==curKey||(s==='all'?'*':s)!==cur) nav(d,s)});
   fetch('data/abbr.json').then(r=>r.json()).then(a=>{ABBR=a;for(const k in a){AB[k]=new Map(a[k].map(x=>[nab(x[0]),x]))};if(view==='abbr')drawAbbr();else if(data.length)render()}).catch(()=>{});
   fetch('data/dicts.json').then(r=>r.json()).then(m=>{
-    meta=m; dicts=m.dicts;
-    $('dicts').innerHTML=dicts.map(d=>'<button type="button" role="tab" data-id="'+d.id+'">'+esc(d.name)+'<small>'+d.count.toLocaleString()+'</small></button>').join('');
+    meta=m; dicts=m.dicts; dicts.forEach(d=>{if(d.kind==='gloss')GLOSS.add(d.id);if(d.packed)PACKED.add(d.id)});
     $('dicts').addEventListener('click',e=>{const b=e.target.closest('button');if(b) nav(b.dataset.id,cur)});
     $('letters').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled) nav(view==='all'?'all':dict.id,b.dataset.slug,true)});
-    $('vDict').addEventListener('click',()=>nav(dict?dict.id:dicts[0].id,cur));
-    $('vAll').addEventListener('click',()=>nav('all',cur));
+    $('vDict').addEventListener('click',()=>nav(dict&&dict.id!=='gl'&&!GLOSS.has(dict.id)?dict.id:dicts[0].id,cur));
+    $('vGl').addEventListener('click',()=>nav('gl',cur)); $('vGl').hidden=!meta.gloss;
+    $('glMin').addEventListener('change',()=>{glMin=+$('glMin').value;render()});
+    if(meta.gloss) $('glPub').innerHTML+=meta.gloss.cols.map((c,i)=>'<option value="'+i+'">'+esc(c)+' 번역어가 있는 것만</option>').join('');
+    $('glPub').addEventListener('change',()=>{glPub=+$('glPub').value;drawChrome();document.querySelectorAll('#letters button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.slug===cur?'true':'false'));render()});
+    $('vAll').addEventListener('click',()=>{setWk(0);$('wkMenu').hidden=true;$('vWork').setAttribute('aria-expanded','false');nav('all',cur)});
     $('vAbbr').addEventListener('click',()=>nav('abbr'));
     const [d,s]=fromHash(); nav(d||'all',s||'a');
   }).catch(()=>msg(fail));
 })();
 </script>
+
+</body></html>
 </body>
 </html>
