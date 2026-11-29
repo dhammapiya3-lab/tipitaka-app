@@ -435,7 +435,9 @@ export default function AboutPage() {
             것 — 누르면 그 주석 문단으로 갑니다. (2) CST Bold Definitions — Digital Pāḷi
             Dictionary 프로젝트(Bodhirasa Bhikkhu)가 CST 전체에서 뽑은 자료(2026-10-04,
             369,147곳; 저장소에 라이선스 파일은 없고 내용은 VRI 원문)로, 율장·논장·청정도론
-            등 이 사이트에 아직 없는 책까지 들어 있습니다. (3) 빠알리 용어집
+            등 이 사이트에 아직 없는 책까지 들어 있습니다. (3) Digital Pāli Reader(DPR)의
+            주석서·복주석서 용어 목록(attlist·tiklist, CC BY-NC-SA 4.0) 가운데 위 자료에 없는 것 —
+            빠알리 용어집 통합 자료에서 &ldquo;DPR&rdquo;로만 표시된 30,006줄. (4) 빠알리 용어집
             (github.com/dhammapiya3-lab/pali-glossary)의 &ldquo;자체 추출&rdquo; 6,053곳
             (2026-11-30 엄격 재검토판) — 굵은 글씨와 &ldquo;…ti&rdquo; 꼴 가운데 위 두 자료에
             없는 것을 뽑아, AI가 엄격한 기준으로 표제의 뜻을 풀어 주는 구절이라고 본 것만

@@ -7,7 +7,9 @@
  *     content/bold-def/bold_definitions.tsv.gz — 율장·논장·청정도론 등 이 사이트에 아직 없는 책까지 들어 있다.
  *     · 이 사이트에 있는 주석 문단과 같은 글이면 그 문단으로 잇고, 1 과 같은 곳(같은 말·같은 문단)이면 한 번만 둔다.
  *     · 이 사이트에 없는 책이면 책·장 이름만 보여 준다(누를 곳 없음).
- *  3. 빠알리 용어집(github.com/dhammapiya3-lab/pali-glossary, glosses/)의 「자체 추출(AI 검토)」 1,588줄 — 문장 첫머리의
+ *  3. 빠알리 용어집 통합 자료(github.com/dhammapiya3-lab/pali-glossary, glosses/)에서 「DPR」로만 표시된 줄
+ *     (Digital Pāli Reader 의 attlist·tiklist 가운데 CST 굵은 글씨에 없는 것, CC BY-NC-SA 4.0) — content/bold-def/dpr-only.tsv
+ *  4. 같은 통합 자료의 「자체 추출」 (2026-11-30 엄격 재검토판 6,053곳) — 문장 첫머리의
  *     「…nti / …ti」 꼴을 규칙으로 뽑고 AI 가 풀이가 맞다고 본 것 가운데 DPR·CST 굵은 글씨에 없는 것 (CC BY-NC-SA 4.0).
  *     content/bold-def/ti-own.tsv. 2 와 같은 규칙으로 잇거나 책 이름을 붙이고, 출처에 「자체 추출(AI 검토)」를 적는다.
  * 글은 바꾸지 않는다 — 1 은 그 줄, 2 는 그 자료의 문단을 그대로 보여 준다.
@@ -28,6 +30,7 @@ const ROOT = process.cwd();
 const VRI = path.join(ROOT, "content", "vri");
 const BOLD_DEF = path.join(ROOT, "content", "bold-def", "bold_definitions.tsv.gz");
 const TI_OWN = path.join(ROOT, "content", "bold-def", "ti-own.tsv");
+const DPR_ONLY = path.join(ROOT, "content", "bold-def", "dpr-only.tsv");
 const OUT = path.join(ROOT, "public", "data", "att");
 
 const para = z.object({ para: z.number(), refs: z.array(z.string()).default([]), lines: z.array(z.string()) }).passthrough();
@@ -159,19 +162,22 @@ function main() {
     }
   } else console.warn(`${BOLD_DEF} 이 없어 CST Bold Definitions 는 넣지 않습니다`);
 
-  // ── 3. 빠알리 용어집 자체 추출(AI 검토) ─────────────────
-  let ownLinked = 0;
-  let ownDup = 0;
-  let ownOther = 0;
-  if (existsSync(TI_OWN)) {
-    const tsv = readFileSync(TI_OWN, "utf8").split(/\r?\n/);
+  // ── 3·4. 빠알리 용어집 통합 자료의 DPR 만 있는 줄 · 자체 추출 ─────
+  const extra: Record<string, { linked: number; other: number; dup: number }> = {};
+  for (const [file, mark] of [
+    [DPR_ONLY, "DPR"],
+    [TI_OWN, "자체 추출(AI 엄격 검토)"],
+  ] as const) {
+    const n = (extra[mark] = { linked: 0, other: 0, dup: 0 });
+    if (!existsSync(file)) continue;
+    const tsv = readFileSync(file, "utf8").split(/\r?\n/);
     const head = tsv[0].split("\t");
-    const col = (n: string) => {
-      const i = head.indexOf(n);
-      if (i < 0) throw new Error(`ti-own.tsv: '${n}' 칸이 없습니다`);
+    const col = (name: string) => {
+      const i = head.indexOf(name);
+      if (i < 0) throw new Error(`${path.basename(file)}: '${name}' 칸이 없습니다`);
       return i;
     };
-    const [cTerm, cText, cBook, cKind, cFile, cMm, cSec] = ["표제", "풀이 구절", "책", "분류", "파일", "미얀마 6차 결집판", "§"].map(col);
+    const [cTerm, cText, cBook, cFile, cMm, cSec] = ["표제", "풀이 구절", "책", "파일", "미얀마 6차 결집판", "§"].map(col);
     for (let i = 1; i < tsv.length; i++) {
       if (!tsv[i]) continue;
       const f = tsv[i].split("\t");
@@ -179,26 +185,26 @@ function main() {
       const text = (f[cText] ?? "").trim();
       if (!term || !text || attKey(term).length < 2) continue;
       const code = (f[cFile] ?? "").replace(/\.xml$/, "");
-      const mark = "자체 추출(AI 엄격 검토)";
       const want = flat(text).slice(0, 200);
       const hit = want ? byCode.get(code)?.find((t) => t.flat.includes(want)) : undefined;
       if (hit) {
         const id = `${attKey(term)}/${hit.sutta}/${hit.layer}/${hit.para}`;
         if (own.has(id)) {
-          ownDup++;
+          n.dup++;
           continue;
         }
         own.add(id);
         rows.push({ term, sutta: hit.sutta, layer: hit.layer, para: hit.para, line: text, src: mark });
-        ownLinked++;
+        n.linked++;
         continue;
       }
       const kind = code.split(".").pop();
       const layer = kind === "att" ? 2 : kind === "tik" ? 3 : kind === "mul" ? 4 : 5;
-      const where = [f[cBook], f[cSec] ? `§${f[cSec]}` : "", f[cMm] ? `미얀마판 ${f[cMm]}` : ""].map((s) => (s ?? "").trim()).filter(Boolean);
-      void cKind;
+      const where = [f[cBook], f[cSec] ? `§${f[cSec]}` : "", f[cMm] ? `미얀마판 ${f[cMm]}` : ""]
+        .map((x) => (x ?? "").trim())
+        .filter(Boolean);
       rows.push({ term, sutta: "", layer, para: -1, line: text, src: `${where.join(" · ")} · ${mark}` });
-      ownOther++;
+      n.other++;
     }
   }
 
@@ -256,7 +262,9 @@ function main() {
   console.log(
     `주석서 풀이: 이 사이트 주석 ${fromSite.toLocaleString()}곳 + CST Bold Definitions ${(linked + other).toLocaleString()}곳` +
       ` (이 사이트 문단에 이음 ${linked.toLocaleString()}, 그 밖의 책 ${other.toLocaleString()}, 겹쳐서 뺌 ${dup.toLocaleString()})` +
-      ` + 용어집 자체 추출 ${(ownLinked + ownOther).toLocaleString()}곳 (이음 ${ownLinked}, 그 밖 ${ownOther}, 겹쳐서 뺌 ${ownDup})` +
+      Object.entries(extra)
+        .map(([m, n]) => ` + ${m} ${(n.linked + n.other).toLocaleString()}곳 (이음 ${n.linked}, 그 밖 ${n.other}, 겹쳐서 뺌 ${n.dup})`)
+        .join("") +
       ` · 서로 다른 말 ${terms.size.toLocaleString()}개 · 조각 ${ATT_SHARDS}개`,
   );
 }
