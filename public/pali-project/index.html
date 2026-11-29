@@ -47,6 +47,11 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .letters button:focus-visible,.tools input:focus-visible,.tools label:focus-within{outline:2px solid var(--accent);outline-offset:2px}
 .tools{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;font-size:.88rem}
 .tools input[type=search]{flex:1 1 220px;min-width:0;font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--fg)}
+.viewmode{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.viewmode button{font:inherit;font-size:.85rem;padding:6px 12px;border:0;background:var(--panel);color:var(--muted);cursor:pointer}
+.viewmode button+button{border-left:1px solid var(--line)}
+.viewmode button[aria-pressed=true]{background:var(--accent);color:var(--bg);font-weight:700}
+.viewmode button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .tools label{display:flex;gap:6px;align-items:center;color:var(--muted);cursor:pointer}
 .count{color:var(--muted);font-variant-numeric:tabular-nums}
 main{padding-block:14px 40px}
@@ -141,6 +146,7 @@ section.abbr h2{font-size:1.05rem;margin:0 0 8px}
     <div class="letters" id="letters" role="toolbar" aria-label="첫 글자 고르기"></div>
     <div class="tools">
       <input type="search" id="q" placeholder="전체 표제어에서 찾기 (낱말 앞부분 두 글자 이상)" aria-label="찾기">
+      <div class="viewmode" role="group" aria-label="뜻 보기 방식"><button type="button" data-view="full" aria-pressed="true">뜻 전체 보기</button><button type="button" data-view="brief" aria-pressed="false">간단히 보기</button></div>
       <label><input type="checkbox" id="showSubs"> 딸린 낱말 보기</label>
       <label><input type="checkbox" id="showEtym"> 어원 보기</label>
       <span class="count" id="count"></span>
@@ -250,7 +256,7 @@ section.abbr h2{font-size:1.05rem;margin:0 0 8px}
     $('scanLink').href=SITE+b+'/'+p;
     const src=IMG+b+'/'+String(p).padStart(4,'0')+'.webp';
     $('scanPic').innerHTML='<p class="empty">원본 쪽을 불러오는 중…</p>';
-    const img=new Image(); img.alt='제'+vn(b)+'권 PDF '+p+'쪽 원본';
+    const img=new Image(); img.referrerPolicy='no-referrer'; img.alt='제'+vn(b)+'권 PDF '+p+'쪽 원본';
     img.onload=()=>{if(scanB===b&&scanP===p){$('scanPic').innerHTML='';$('scanPic').appendChild(img);$('scanPic').scrollTop=0}};
     img.onerror=()=>{if(scanB===b&&scanP===p) $('scanPic').innerHTML='<p class="empty">원본 사진을 이 화면에 불러오지 못했습니다.<br>위의 ↗ 단추를 누르면 abhidhana 사이트에서 이 쪽을 볼 수 있습니다.</p>'};
     img.src=src;
@@ -298,8 +304,21 @@ section.abbr h2{font-size:1.05rem;margin:0 0 8px}
     if(box){box.remove();b.textContent='뜻 전체 보기';b.setAttribute('aria-expanded','false');return}
     openFull(b);
   });
-  // 뜻 전체를 처음부터 펼쳐 둔다
-  new MutationObserver(()=>{document.querySelectorAll('.fullbtn:not([data-auto])').forEach(b=>{b.dataset.auto='1';openFull(b)})}).observe(document.querySelector('main'),{childList:true,subtree:true});
+  // 뜻 보기 방식: 전체(기본) 또는 간단히(첫 줄만)
+  let viewFull=true; try{viewFull=localStorage.getItem('meanView')!=='brief'}catch(e){}
+  function setView(full){
+    viewFull=full; try{localStorage.setItem('meanView',full?'full':'brief')}catch(e){}
+    document.querySelectorAll('.viewmode button').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.view==='full')===full)));
+    document.querySelectorAll('.fullbtn').forEach(b=>{
+      b.dataset.auto='1';
+      const box=b.nextElementSibling&&b.nextElementSibling.classList.contains('fulltxt')?b.nextElementSibling:null;
+      if(full){if(!box)openFull(b)}
+      else{if(box)box.remove();b.textContent='뜻 전체 보기';b.setAttribute('aria-expanded','false')}
+    });
+  }
+  document.querySelector('.viewmode').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setView(b.dataset.view==='full')});
+  setView(viewFull);
+  new MutationObserver(()=>{document.querySelectorAll('.fullbtn:not([data-auto])').forEach(b=>{b.dataset.auto='1';if(viewFull)openFull(b)})}).observe(document.querySelector('main'),{childList:true,subtree:true});
   // 글을 드래그하면 'AI로 번역' (Claude 아티팩트 화면에서만 동작)
   let sampleP=null, aiCtl=null;
   const getSample=()=>sampleP||(sampleP=(window.claude&&window.claude.use)?window.claude.use('sample').catch(()=>null):Promise.resolve(null));
