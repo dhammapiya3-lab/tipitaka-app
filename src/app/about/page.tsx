@@ -435,7 +435,11 @@ export default function AboutPage() {
             것 — 누르면 그 주석 문단으로 갑니다. (2) CST Bold Definitions — Digital Pāḷi
             Dictionary 프로젝트(Bodhirasa Bhikkhu)가 CST 전체에서 뽑은 자료(2026-10-04,
             369,147곳; 저장소에 라이선스 파일은 없고 내용은 VRI 원문)로, 율장·논장·청정도론
-            등 이 사이트에 아직 없는 책까지 들어 있습니다. 같은 곳(같은 말·같은 문단)은 한
+            등 이 사이트에 아직 없는 책까지 들어 있습니다. (3) 빠알리 용어집
+            (github.com/dhammapiya3-lab/pali-glossary)의 &ldquo;자체 추출(AI 검토)&rdquo;
+            1,588줄 — 문장 첫머리의 &ldquo;…ti&rdquo; 꼴을 규칙으로 뽑고 AI가 풀이가 맞다고 본
+            것 가운데 DPR·CST 굵은 글씨에 없는 것(CC BY-NC-SA 4.0, AI 판정이라 틀린 것이 있을 수
+            있음). 같은 곳(같은 말·같은 문단)은 한
             번만 보여 주고, 글은 원문 그대로입니다. 방식은 Digital Pāli Reader의
             &ldquo;Aṭṭhakathā Terms&rdquo;·&ldquo;Ṭīkā Terms&rdquo;와 같습니다.
           </p>
