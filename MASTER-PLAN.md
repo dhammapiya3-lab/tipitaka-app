@@ -413,3 +413,4 @@ Firebase·recharts 는 쓰지 않는다.
 - 사전 칩 줄 '편집' (2026-11-30, 사용자 요청): 체크한 사전만 칩 줄에 보인다(설정 hiddenDictionaries, 기기에 저장). 숨기면 그 사전 찾기도 꺼지고, 사전 하나는 늘 남는다.
 - 칩 줄 기본은 DPD·K-PTS·PTS·Cone·PEA 다섯 (DEFAULT_HIDDEN_DICTIONARIES, 2026-11-30 사용자 요청). 설정 저장 판 2: '편집'을 안 써 본 사람(숨긴 사전 없음)에게만 이 기본을 적용.
 - 주석서 풀이에 빠알리 용어집(pali-glossary) 「자체 추출(AI 검토)」 1,588줄을 더함 (2026-11-30, 사용자 요청) — content/bold-def/ti-own.tsv. 출처에 「자체 추출(AI 검토)」 표시.
+- 자체 추출은 사용자가 보낸 재검토표(964줄: 오류·겹침·확인 권장)를 모두 빼고 624줄만 남김 (2026-11-30, "확실한 것만"). 뺀 줄은 content/bold-def/ti-own-removed.tsv.
