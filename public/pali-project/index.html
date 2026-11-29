@@ -101,6 +101,15 @@ section.abbr h2{font-size:1.05rem;margin:0 0 8px}
 .fullbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .fulltxt{white-space:pre-wrap;margin-top:6px;padding:8px 10px;background:var(--bg);border:1px solid var(--line);border-radius:6px;font-size:.9rem;line-height:1.6;overflow-wrap:anywhere}
 .sense .txt .fulltxt{display:block}
+#aiBtn{position:fixed;z-index:40;display:flex;gap:6px;flex-wrap:wrap;max-width:calc(100vw - 16px)}
+#aiBtn button{font:inherit;font-family:var(--ui);font-size:.85rem;font-weight:700;padding:8px 14px;border:0;border-radius:8px;background:var(--accent);color:var(--bg);box-shadow:0 4px 14px rgba(0,0,0,.2);cursor:pointer}
+#aiBtn button:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+#aiBox{position:fixed;left:0;right:0;bottom:0;z-index:35;max-height:min(60vh,520px);overflow:auto;background:var(--accent-soft);border-top:3px solid var(--accent);box-shadow:0 -6px 20px rgba(0,0,0,.12);padding-block:14px max(14px,env(safe-area-inset-bottom,0px))}
+#aiBox .inner{max-width:1100px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:8px}
+#aiBox .src,#aiBox .note{color:var(--muted);font-size:.82rem;overflow-wrap:anywhere}
+#aiBox .out{white-space:pre-wrap;font-size:.98rem;line-height:1.7;overflow-wrap:anywhere}
+#aiBox .row{display:flex;gap:8px}
+#aiBox button{font:inherit;font-size:.85rem;padding:6px 14px;border:1px solid var(--accent);border-radius:8px;background:var(--panel);color:var(--fg);cursor:pointer}
 .pg{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:4px}
 .pgref{text-decoration:none;display:inline-block;font:inherit;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.74rem;color:var(--accent);background:var(--accent-soft);border:1px solid transparent;border-radius:4px;padding:1px 7px;cursor:pointer;line-height:1.6}
 .pgref:hover,.pgref:focus-visible{border-color:var(--accent);outline:none}
@@ -155,6 +164,15 @@ section.abbr h2{font-size:1.05rem;margin:0 0 8px}
   <div class="pic" id="scanPic"></div>
   <div class="credit">원본 쪽 사진: <i>Tipiṭaka Pāḷi-Myanmā Abhidhāna</i> — digitised, IEBH / BTHAR (<a href="https://github.com/bthar-mx/tipitaka-abhidhana" target="_blank" rel="noopener">github.com/bthar-mx/tipitaka-abhidhana</a>). 사전 본문과 스캔 사진의 권리는 편찬한 스님들과 미얀마 종교부, 스캔한 분들께 있습니다.</div>
 </aside>
+<div id="aiBtn" hidden><button type="button" data-mode="plain">선택한 부분 AI로 번역</button><button type="button" data-mode="grammar">문법 분석과 함께 AI로 번역</button></div>
+<section id="aiBox" hidden aria-live="polite" aria-label="AI 번역">
+  <div class="inner">
+    <div class="src" id="aiSrc"></div>
+    <div class="note">AI 번역 (Claude) · 검토되지 않은 번역입니다</div>
+    <div class="out" id="aiOut"></div>
+    <div class="row"><button type="button" id="aiClose">닫기</button></div>
+  </div>
+</section>
 <footer class="wrap">표제어는 빠알리 자모 순(a ā i ī u ū e o k kh g gh ṅ c ch j jh ñ ṭ ṭh ḍ ḍh ṇ t th d dh n p ph b bh m y r l v s h ḷ)으로 놓았습니다. 품사와 짧은 뜻은 사전 본문에서 기계로 잘라 낸 것이라 어색한 곳이 있을 수 있습니다. 2026-11-28 작성.</footer>
 
 <script>
@@ -265,17 +283,66 @@ section.abbr h2{font-size:1.05rem;margin:0 0 8px}
     if(!cache[k]) cache[k]=unzipJson('data/'+k+FULL_EXT);
     const arr=await cache[k]; return arr[no-1]||'';
   }
-  document.addEventListener('click',async e=>{
-    const b=e.target.closest('.fullbtn'); if(!b) return;
-    const box=b.nextElementSibling&&b.nextElementSibling.classList.contains('fulltxt')?b.nextElementSibling:null;
-    if(box){box.remove();b.textContent='뜻 전체 보기';b.setAttribute('aria-expanded','false');return}
+  async function openFull(b){
     b.textContent=cache[b.dataset.d+'/full']?'불러오는 중…':'불러오는 중… (처음 한 번은 몇 초 걸립니다)';
     let t; try{t=await fullText(b.dataset.d,+b.dataset.n)}catch(err){t=null}
     const div=document.createElement('div'); div.className='fulltxt';
     div.textContent=t===null?'뜻 전체를 불러오지 못했습니다. 잠시 뒤 다시 눌러 보세요.':(t||'이 항목에는 더 볼 내용이 없습니다.');
     if(t===null) delete cache[b.dataset.d+'/full'];
+    const old=b.nextElementSibling; if(old&&old.classList.contains('fulltxt')) old.remove();
     b.after(div); b.textContent='접기'; b.setAttribute('aria-expanded','true');
+  }
+  document.addEventListener('click',e=>{
+    const b=e.target.closest('.fullbtn'); if(!b) return;
+    const box=b.nextElementSibling&&b.nextElementSibling.classList.contains('fulltxt')?b.nextElementSibling:null;
+    if(box){box.remove();b.textContent='뜻 전체 보기';b.setAttribute('aria-expanded','false');return}
+    openFull(b);
   });
+  // 뜻 전체를 처음부터 펼쳐 둔다
+  new MutationObserver(()=>{document.querySelectorAll('.fullbtn:not([data-auto])').forEach(b=>{b.dataset.auto='1';openFull(b)})}).observe(document.querySelector('main'),{childList:true,subtree:true});
+  // 글을 드래그하면 'AI로 번역' (Claude 아티팩트 화면에서만 동작)
+  let sampleP=null, aiCtl=null;
+  const getSample=()=>sampleP||(sampleP=(window.claude&&window.claude.use)?window.claude.use('sample').catch(()=>null):Promise.resolve(null));
+  function selText(){const sel=window.getSelection();if(!sel||sel.isCollapsed||!sel.rangeCount)return null;const t=sel.toString().trim();if(t.length<2||t.length>3000)return null;const n=sel.getRangeAt(0).commonAncestorContainer;const el=n.nodeType===1?n:n.parentElement;if(!el||!el.closest('main')||el.closest('#aiBox'))return null;return {t,el,rect:sel.getRangeAt(0).getBoundingClientRect()}}
+  function placeAiBtn(){
+    const s=selText(); const btn=$('aiBtn');
+    if(!s){btn.hidden=true;return}
+    getSample().then(sm=>{
+      if(!sm){btn.hidden=true;return}
+      const cur=selText(); if(!cur){btn.hidden=true;return}
+      btn.hidden=false;
+      const w=btn.offsetWidth||380, x=Math.min(Math.max(8,cur.rect.left),window.innerWidth-w-8);
+      const y=cur.rect.bottom+8+40>window.innerHeight?Math.max(8,cur.rect.top-44):cur.rect.bottom+8;
+      btn.style.left=x+'px'; btn.style.top=y+'px';
+    });
+  }
+  document.addEventListener('mouseup',()=>setTimeout(placeAiBtn,0));
+  document.addEventListener('keyup',e=>{if(e.shiftKey||e.key==='Shift')placeAiBtn()});
+  document.addEventListener('selectionchange',()=>{if(!selText())$('aiBtn').hidden=true});
+  window.addEventListener('scroll',()=>{$('aiBtn').hidden=true},{passive:true});
+  $('aiBtn').addEventListener('mousedown',e=>e.preventDefault());
+  $('aiBtn').addEventListener('click',async e=>{
+    const mb=e.target.closest('button'); if(!mb) return; const gram=mb.dataset.mode==='grammar';
+    const s=selText(); $('aiBtn').hidden=true; if(!s) return;
+    const sm=await getSample(); if(!sm) return;
+    const ctx=s.el.closest('tr,.card'); const hw=ctx?(ctx.querySelector('td.hw,h3')||{}).textContent||'':'';
+    $('aiSrc').textContent='선택한 부분: “'+s.t+'”'; $('aiOut').textContent=gram?'문법을 분석하고 번역하는 중…':'번역하는 중…'; $('aiBox').hidden=false;
+    document.querySelector('#aiBox .note').textContent=gram?'AI 문법 분석과 번역 (Claude) · 검토되지 않은 내용입니다':'AI 번역 (Claude) · 검토되지 않은 번역입니다';
+    if(aiCtl) aiCtl.abort(); aiCtl=new AbortController(); const my=aiCtl;
+    const prompt='당신은 테라와다 불교 빠알리어 사전을 한국어로 옮기는 번역가입니다. 아래 글은 빠알리어 사전 항목의 일부이며, 영어·빠알리어·미얀마어가 섞여 있을 수 있습니다.'
+      +(hw.trim()?' 표제어는 "'+hw.trim().slice(0,80)+'"입니다.':'')
+      +'\n\n규칙:\n- 자연스러운 한국어로 옮기되 뜻을 더하거나 빼지 마세요.\n- 빠알리어 낱말은 로마자 그대로 두고 필요하면 괄호 안에 한국어 뜻을 붙이세요.\n- 문법 약어(m., f., nt., adj., ပု, ဣ 등)는 한국어 문법 용어로 풀어 주세요.\n- 경전 출처 표시(예: S I.149, တိပိ၊၇၊၁၀)는 그대로 두세요.\n- 번역문만 쓰고, 꼭 필요한 경우에만 맨 끝에 "주:"로 짧게 덧붙이세요.'+(gram?'\n\n이번에는 번역과 함께 문법 분석도 해 주세요. 다음 순서와 형식으로 쓰세요.\n1) "번역" 제목 아래 한국어 번역.\n2) "문법 분석" 제목 아래, 글의 빠알리어 또는 미얀마어 부분을 낱말마다 한 줄씩 분석하세요.\n   - 빠알리어 낱말: 낱말 — 원형(사전형) · 품사 · 격·수·성(명사·형용사) 또는 인칭·수·시제·법·태(동사), 분사·절대분사·부정사 등 · 합성어면 나눔과 합성 종류 · 한국어 뜻.\n   - 미얀마어 낱말·어구: 낱말 — 품사 · 붙은 조사·어미(예: ၏ 소유, ကို 목적, သည် 주어·서술, ၍ 연결)의 구실 · 한국어 뜻. 빠알리어를 미얀마 글자로 적은 낱말이면 로마자로 옮기고 빠알리어 문법으로 분석하세요.\n   - 영어 부분은 낱말 분석 없이 번역만 하세요.\n3) 필요하면 "주" 제목 아래 짧은 설명.\n제목은 줄 첫머리에 그대로 쓰고, 마크다운 기호(#, *, **)는 쓰지 마세요.':'')
+      +'\n\n<글>\n'+s.t+'\n</글>';
+    try{
+      const res=await sm(prompt,{signal:my.signal,cache:false,modelTier:gram?'complex':'default',onText:({text})=>{if(my===aiCtl)$('aiOut').textContent=text||'번역하는 중…'}});
+      if(my===aiCtl) $('aiOut').textContent=res.text+(res.truncated?' …(길어서 잘렸습니다)':'');
+    }catch(err){
+      if(my!==aiCtl||(err&&err.name==='AbortError')) return;
+      const c=err&&err.code;
+      $('aiOut').textContent=c==='not_granted'?'AI 번역을 쓰려면 이 페이지가 Claude에게 묻는 것을 허락해 주셔야 합니다. 페이지의 권한 메뉴에서 켤 수 있습니다.':c==='rate_limited'?'잠시 요청이 많습니다. 조금 뒤에 다시 해 보세요.':'번역하지 못했습니다. 잠시 뒤 다시 해 보세요.';
+    }
+  });
+  $('aiClose').addEventListener('click',()=>{if(aiCtl)aiCtl.abort();aiCtl=null;$('aiBox').hidden=true});
   function senseHtml(d,items,q,first){
     const cls='sense'+(first?' ko-row':'')+(items?'':' absent');
     const tag='<span class="tag'+(d.lang==='한국어'?' ko':'')+(items?'':' none')+'">'+esc(d.short)+'</span>';
