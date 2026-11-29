@@ -256,7 +256,7 @@ section.abbr h2{font-size:1.05rem;margin:0 0 8px}
     $('scanLink').href=SITE+b+'/'+p;
     const src=IMG+b+'/'+String(p).padStart(4,'0')+'.webp';
     $('scanPic').innerHTML='<p class="empty">원본 쪽을 불러오는 중…</p>';
-    const img=new Image(); img.alt='제'+vn(b)+'권 PDF '+p+'쪽 원본';
+    const img=new Image(); img.referrerPolicy='no-referrer'; img.alt='제'+vn(b)+'권 PDF '+p+'쪽 원본';
     img.onload=()=>{if(scanB===b&&scanP===p){$('scanPic').innerHTML='';$('scanPic').appendChild(img);$('scanPic').scrollTop=0}};
     img.onerror=()=>{if(scanB===b&&scanP===p) $('scanPic').innerHTML='<p class="empty">원본 사진을 이 화면에 불러오지 못했습니다.<br>위의 ↗ 단추를 누르면 abhidhana 사이트에서 이 쪽을 볼 수 있습니다.</p>'};
     img.src=src;
