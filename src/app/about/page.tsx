@@ -437,8 +437,8 @@ export default function AboutPage() {
             369,147곳; 저장소에 라이선스 파일은 없고 내용은 VRI 원문)로, 율장·논장·청정도론
             등 이 사이트에 아직 없는 책까지 들어 있습니다. (3) Digital Pāli Reader(DPR)의
             주석서·복주석서 용어 목록(attlist·tiklist, CC BY-NC-SA 4.0) 가운데 위 자료에 없는 것 —
-            빠알리 용어집 통합 자료에서 &ldquo;DPR&rdquo;로만 표시된 30,006줄. (4) 빠알리 용어집
-            (github.com/dhammapiya3-lab/pali-glossary)의 &ldquo;자체 추출&rdquo; 5,942곳
+            빠알리 용어집 통합 자료에서 &ldquo;DPR&rdquo;로만 표시된 17,363줄. (4) 빠알리 용어집
+            (github.com/dhammapiya3-lab/pali-glossary)의 &ldquo;자체 추출&rdquo; 2,429곳
             (2026-11-30 엄격 재검토판) — 굵은 글씨와 &ldquo;…ti&rdquo; 꼴 가운데 위 두 자료에
             없는 것을 뽑아, AI가 엄격한 기준으로 표제의 뜻을 풀어 주는 구절이라고 본 것만
             남기고 표제를 기본형으로 고친 것(CC BY-NC-SA 4.0). AI 판정이라 인용 전에 원문을
