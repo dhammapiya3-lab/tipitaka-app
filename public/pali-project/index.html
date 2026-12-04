@@ -138,11 +138,16 @@ footer{color:var(--muted);font-size:.8rem;padding-block:0 32px}
 .cards{display:flex;flex-direction:column;gap:10px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 16px;display:grid;grid-template-columns:minmax(9em,14em) 1fr;gap:6px 18px}
 .card h3{margin:0;font-family:var(--pali);font-size:1.12rem;font-weight:600;min-width:0;overflow-wrap:anywhere}
+.card h3 .cstbtn{display:inline-block;margin-top:8px;font-family:var(--ui);font-weight:500;font-size:.74rem;color:var(--accent);text-decoration:none;border:1px solid var(--line);border-radius:6px;padding:3px 8px;background:var(--panel);white-space:nowrap}
+.cstbtn.sm{display:block;width:max-content;margin-top:3px;font-family:var(--ui);font-weight:400;font-size:.7rem;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.card h3 .cstbtn:hover{background:var(--accent-soft)}
+.card h3 .cstbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .card h3 small{display:block;font-family:var(--ui);font-weight:400;color:var(--muted);font-size:.72rem;margin-top:2px}
 .senses{display:flex;flex-direction:column;gap:6px;min-width:0}
 .sense{display:grid;grid-template-columns:4.6em 1fr;gap:10px;font-family:var(--pali);min-width:0}
 .sense .tag{font-family:var(--ui);font-size:.72rem;font-weight:700;color:var(--accent);padding-top:3px;letter-spacing:.02em}
 .sense .tag.ko{color:var(--ko)}
+.sense.spl .txt{display:grid;gap:2px}.splnote{font-family:var(--ui);font-size:.72rem;color:var(--muted)}
 .sense .tag.none{color:var(--muted);font-weight:400}
 .sense .txt{min-width:0;overflow-wrap:anywhere}
 .sense .txt i{color:var(--muted);font-size:.88rem;margin-right:4px}
@@ -336,9 +341,9 @@ section.abbr h2{font-size:1.05rem;margin:0 0 8px}
 
   const glOk=x=>x[8]>=glMin&&(glPub<0||!!x[7][glPub]);
   function rowHtml(r,q,subs,etym){
-    if(view==='gl') return '<tr><td class="no">'+r[0]+'</td><td class="hw">'+hi(r[2],q)+(r[9]?'':'<span class="etym" title="기존 사전들의 표제어에 없는 낱말입니다">기존 사전에 없음</span>')+'</td>'+r[7].map((t,i)=>glPub>=0&&i!==glPub?'':'<td class="gl">'+(t?hi(t,q):'')+'</td>').join('')+'</tr>';
+    if(view==='gl') return '<tr><td class="no">'+r[0]+'</td><td class="hw">'+hi(r[2],q)+(r[9]?'':'<span class="etym" title="기존 사전들의 표제어에 없는 낱말입니다">기존 사전에 없음</span>')+cstLink(r[2],1)+'</td>'+r[7].map((t,i)=>glPub>=0&&i!==glPub?'':'<td class="gl">'+(t?hi(t,q):'')+'</td>').join('')+'</tr>';
     const [no,num,hw,gram,et,mean,keys]=r;
-    return '<tr><td class="no">'+no+'</td><td class="hw">'+(num?'<sup>'+esc(num)+'</sup>':'')+hi(hw,q)+'</td><td class="gram">'+gramHtml(dict.id,gram)+'</td><td class="mean">'+hi(mean,q)
+    return '<tr><td class="no">'+no+'</td><td class="hw">'+(num?'<sup>'+esc(num)+'</sup>':'')+hi(hw,q)+cstLink(hw,1)+'</td><td class="gram">'+gramHtml(dict.id,gram)+'</td><td class="mean">'+hi(mean,q)
       +(etym&&et?'<span class="etym">'+esc(et)+'</span>':'')
       +(subs&&keys.length?'<span class="subs"><b>딸린 낱말 '+keys.length+'</b>'+keys.map(k=>hi(k,q)).join(' · ')+'</span>':'')
       +(dict.id==='mm'?refHtml(r[7]):'')
@@ -349,8 +354,10 @@ section.abbr h2{font-size:1.05rem;margin:0 0 8px}
     if(g[1]===null) return '<article class="card ptr"><h3>'+hi(g[0],q)+'<small>딸린 낱말</small></h3><div class="senses"><div class="sense"><span class="tag">'+esc(g[4])+'</span><span class="txt"><span>'+esc(g[4])+' 사전의 <button type="button" class="jump" data-slug="'+esc(g[3])+'" data-hw="'+esc(g[2])+'">'+esc(g[2])+'</button> 항목 안에 들어 있습니다.</span></span></div></div></article>';
     const [hw,m]=g;
     const n=Object.keys(m).filter(k=>!GLOSS.has(k)).length, ad=g[2]&&g[2].add;
-    let out='<article class="card"><h3>'+hi(hw,q)+'<small>'+(ad?'고요한소리 추가 표제어':'사전 '+n+'곳')+'</small></h3><div class="senses">';
-    if(ad) out+='<div class="sense"><span class="tag ko">추가</span><span class="txt"><span>기존 사전에는 없어 출판사 용어집에서 새로 넣은 표제어입니다 ('+esc(ad.at)+'). 용어집 표기: '+ad.from.map(esc).join(' · ')+'. 6차 결집본(CST) 원문: '+(ad.cst?ad.cst.toLocaleString()+'곳에 나옴'+(ad.ex?' — <i>…'+esc(ad.ex.trim())+'…</i>':''):'이 꼴로는 찾지 못함 (후대 교학 용어일 수 있음)')+'</span></span></div>';
+    let out='<article class="card"><h3>'+hi(hw,q)+'<small>'+(ad?'고요한소리 추가 표제어':'사전 '+n+'곳')+'</small>'+cstLink(hw)+'</h3><div class="senses">';
+    if(ad&&ad.kind==='bold') out+='<div class="sense"><span class="tag ko">추가</span><span class="txt"><span>기존 사전에는 없어 DPD 굵은 글씨 풀이(주석서가 풀이한 낱말)에서 새로 넣은 표제어입니다 ('+esc(ad.at)+'). 굵은 글씨 꼴: '+ad.from.map(esc).join(' · ')+'. 굵은 글씨 풀이 '+(ad.cst||0).toLocaleString()+'번'+(ad.src?' — 보기: '+esc(ad.src):'')+(ad.ex?' — <i>…'+esc(ad.ex.trim())+'…</i>':'')+'</span></span></div>';
+    else if(ad&&ad.kind==='own') out+='<div class="sense"><span class="tag ko">추가</span><span class="txt"><span>기존 사전에는 없어 주석서 풀이 「자체 추출」(AI가 고른 풀이 구절)에서 새로 넣은 표제어입니다 ('+esc(ad.at)+'). 원문 꼴: '+ad.from.map(esc).join(' · ')+'. 풀이 '+(ad.cst||0).toLocaleString()+'곳'+(ad.src?' — '+esc(ad.src):'')+(ad.ex?' — <i>'+esc(ad.ex.trim())+'</i>':'')+(ad.note?'<br>Claude 메모(검토 전 짐작 포함): '+esc(ad.note):'')+'</span></span></div>';
+    else if(ad) out+='<div class="sense"><span class="tag ko">추가</span><span class="txt"><span>기존 사전에는 없어 출판사 용어집에서 새로 넣은 표제어입니다 ('+esc(ad.at)+'). 용어집 표기: '+ad.from.map(esc).join(' · ')+'. 6차 결집본(CST) 원문: '+(ad.cst?ad.cst.toLocaleString()+'곳에 나옴'+(ad.ex?' — <i>…'+esc(ad.ex.trim())+'…</i>':''):'이 꼴로는 찾지 못함 (후대 교학 용어일 수 있음)')+'</span></span></div>';
     for(const d of dicts){
       const items=m[d.id];
       if(d.lang==='한국어'||GLOSS.has(d.id)||HIDE.has(d.id)) continue;
@@ -359,8 +366,17 @@ section.abbr h2{font-size:1.05rem;margin:0 0 8px}
     const ko=dicts.filter(d=>d.lang==='한국어'&&!GLOSS.has(d.id)&&!HIDE.has(d.id));
     ko.forEach((d,i)=>{out+=senseHtml(d,m[d.id],q,i===0)});
     const gl=dicts.filter(d=>GLOSS.has(d.id)&&!HIDE.has(d.id)&&m[d.id]);
-    if(gl.length){out+='<div class="gltag ko-row">참고용 대조 번역어 (용어집 · 정식 사전 번역어 아님)</div>';gl.forEach(d=>{out+=senseHtml(d,m[d.id],q,false)})}
-    return out+'</div>'+workHtml(hw)+'</article>';
+    if(gl.length){out+='<div class="gltag ko-row">참고용 대조 번역어 (용어집·AI 제안 · 정식 사전 번역어 아님)</div>';gl.forEach(d=>{out+=senseHtml(d,m[d.id],q,false)})}
+    return out+'<div class="spl" data-w="'+esc(hw)+'" hidden></div></div>'+workHtml(hw)+'</article>';
+  }
+  // 낱말 나누기: DPD Splitter(deconstructor) 결과 가운데 이 페이지 표제어와 같은 낱말만 (data/split/hw.gz.txt, 17,901개)
+  let SPL=null, splP=null;
+  function fillSplit(){return;
+    if(!SPL){if(!splP)splP=unzipJson('data/split/hw.gz.txt').then(d=>{SPL=d;fillSplit()}).catch(()=>{});return}
+    for(const el of document.querySelectorAll('#cards .spl:not([data-done])')){
+      el.dataset.done='1';const v=SPL[el.dataset.w];if(!v||!v.length)continue;
+      el.className='sense spl';el.innerHTML='<span class="tag">낱말 나누기</span><span class="txt"><span>'+v.map((x,i)=>(v.length>1?'<small>'+(i+1)+'.</small> ':'')+esc(x)).join('<br>')+'</span><small class="splnote">DPD Splitter가 계산한 '+(v.length>1?'후보 '+v.length+'가지':'나눈 꼴')+'</small></span>';el.hidden=false;
+    }
   }
   let MMV={}; const IMG='https://abhidhana-img.buddha-dhamma.net/', SITE='https://abhidhana.buddha-dhamma.net/v/';
   const vn=b=>(MMV[b]&&MMV[b].n)||String(+b||b);
@@ -391,15 +407,17 @@ section.abbr h2{font-size:1.05rem;margin:0 0 8px}
   document.addEventListener('keydown',e=>{if($('scan').hidden)return;if(e.key==='Escape')$('scan').hidden=true;else if(e.key==='ArrowLeft'&&e.target.tagName!=='INPUT')showScan(scanB,scanP-1);else if(e.key==='ArrowRight'&&e.target.tagName!=='INPUT')showScan(scanB,scanP+1)});
   fetch('data/mmvols.json').then(r=>r.json()).then(v=>{MMV=v}).catch(()=>{});
   // 묶음 사전(dicts.json 의 packed:true): 글자별 조각과 색인을 data/<id>/pack.json 한 파일에 둠 — 아티팩트 파일 수 한도(511) 때문
-  const PACKED=new Set(), packP={};
+  // 압축 사전(gz:true): 파일을 gzip+base64(.gz.txt)로 두어 아티팩트 용량 한도(256MB)를 지킴
+  const PACKED=new Set(), GZ=new Set(), packP={};
   async function getJ(k){
     if(cache[k]) return cache[k];
     const i=k.indexOf('/'), id=k.slice(0,i), sl=k.slice(i+1);
     if(PACKED.has(id)){
-      if(!packP[id]) packP[id]=fetch('data/'+id+'/pack.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+      if(!packP[id]) packP[id]=GZ.has(id)?unzipJson('data/'+id+'/pack'+FULL_EXT):fetch('data/'+id+'/pack.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
       let P; try{P=await packP[id]}catch(e){delete packP[id];throw e}
       return cache[k]=P[sl]||[];
     }
+    if(GZ.has(id)) return cache[k]=await unzipJson('data/'+k+FULL_EXT);
     const r=await fetch('data/'+k+'.json'); if(!r.ok) throw new Error(r.status);
     return cache[k]=await r.json();
   }
@@ -478,7 +496,7 @@ section.abbr h2{font-size:1.05rem;margin:0 0 8px}
     const mb=e.target.closest('button'); if(!mb) return; const gram=mb.dataset.mode==='grammar';
     const s=selText(); $('aiBtn').hidden=true; if(!s) return;
     const sm=await getSample(); if(!sm) return;
-    const ctx=s.el.closest('tr,.card'); const hw=ctx?(ctx.querySelector('td.hw,h3')||{}).textContent||'':'';
+    const ctx=s.el.closest('tr,.card'); const hEl=ctx?ctx.querySelector('td.hw,h3'):null; const hw=hEl?[...hEl.childNodes].filter(n=>!(n.nodeType===1&&(n.matches('small,a,sup,.etym')))).map(n=>n.textContent).join(''):'';
     $('aiSrc').textContent='선택한 부분: “'+s.t+'”'; $('aiOut').textContent=gram?'문법을 분석하고 번역하는 중…':'번역하는 중…'; $('aiBox').hidden=false;
     document.querySelector('#aiBox .note').textContent=gram?'AI 문법 분석과 번역 (Claude) · 검토되지 않은 내용입니다':'AI 번역 (Claude) · 검토되지 않은 번역입니다';
     if(aiCtl) aiCtl.abort(); aiCtl=new AbortController(); const my=aiCtl;
@@ -502,12 +520,31 @@ section.abbr h2{font-size:1.05rem;margin:0 0 8px}
     if(!items) return '<div class="'+cls+'">'+tag+'<span class="txt">이 사전에는 없음</span></div>';
     return '<div class="'+cls+'">'+tag+'<span class="txt">'+items.map(([num,h,gram,mean,keys,refs,no])=>{const ks=q&&keys?keys.filter(k=>fold(k).includes(q)):[];return '<span>'+(num?'<sup>'+esc(num)+'</sup>':'')+(gram?'<i>'+gramHtml(d.id,gram)+'</i>':'')+hi(mean,q)+(ks.length?'<span class="subs"><b>딸린 낱말</b>'+ks.slice(0,12).map(k=>hi(k,q)).join(' · ')+(ks.length>12?' …':'')+'</span>':'')+(d.id==='mm'?refHtml(refs):'')+fullBtn(d.id,no)+'</span>'}).join('')+'</span></div>';
   }
+  // 변화형 → 원형: DPD 변화표(어간 + 어미, data/infl)로, 넣은 낱말이 어느 표제어의 변화형인지 찾는다
+  let INF=null, INFp=null, LEM=new Set();
+  function inflLoad(){
+    if(!INFp) INFp=unzipJson('data/infl'+FULL_EXT).then(d=>{const M=new Map(),S=new Map();for(const [s,l0,p] of d.h){const l=l0||s;let a=M.get(s);if(!a)M.set(s,a=[]);a.push([l,p]);let b=S.get(l);if(!b)S.set(l,b=[]);if(!b.includes(s))b.push(s)}return INF={P:d.p.map(a=>new Set(a)),E:[...new Set(d.p.flat())],M,S}}).catch(e=>{INFp=null;throw e});
+    return INFp;
+  }
+  async function lemmasOf(q){
+    if(q.length<3) return []; let I; try{I=await inflLoad()}catch(e){return []}
+    const out=new Set();
+    for(const e of I.E){if(!q.endsWith(e))continue;const c=I.M.get(q.slice(0,q.length-e.length));if(c)for(const [l,p] of c)if(l!==q&&I.P[p].has(e))out.add(l)}
+    return [...out];
+  }
+  // 표제어 카드의 「원문 용례 찾아보기」: 곁 페이지 「빠알리 원문 찾기」를 그 낱말로 연다 (DPD 어간이 있으면 어간으로 — 변화형까지 찾히게)
+  const CST_ON=false, CST_URL='';
+  function cstWord(hw){const f=fold(String(hw).split(',')[0].trim()).replace(/[^a-z]/g,'');const st=INF&&INF.S.get(f);if(st){const s=st.filter(x=>x.length>=4&&f.startsWith(x)).sort((a,b)=>a.length-b.length)[0];if(s)return s}return f}
+  const cstHref=hw=>CST_URL+'#cst='+encodeURIComponent(cstWord(hw));
+  const cstLink=(hw,sm)=>CST_ON?'<a class="cstbtn'+(sm?' sm':'')+'" href="'+esc(cstHref(hw))+'" data-hw="'+esc(hw)+'" target="_blank" rel="noopener" title="6차 결집본 원문에서 이 낱말이 쓰인 곳을 새 창에서 찾습니다">'+(sm?'원문 용례 ↗':'원문 용례 찾아보기 ↗')+'</a>':'';
+  document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a.cstbtn');if(a)a.href=cstHref(a.dataset.hw)});
+  inflLoad().catch(()=>{});
   function filter(){
     const q=fold($('q').value.trim());
     if(!q) return [data,q];
-    const rank=h=>{const f=fold(h);return f===q?0:f.startsWith(q)?1:f.includes(q)?2:3};
+    const rank=h=>{const f=fold(h);return f===q?0:LEM.has(f)?0.5:f.startsWith(q)?1:f.includes(q)?2:3};
     if(q){
-      const ok=w=>fold(w).startsWith(q);
+      const ok=w=>{const f=fold(w);return f.startsWith(q)||f.replace(/[-'’]/g,'').startsWith(q)||LEM.has(f)};
       const hits=view==='all'
         ?data.filter(g=>g[1]!==null&&(ok(g[0])||Object.values(g[1]).some(a=>a.some(x=>x[4]&&x[4].some(ok)))))
         :data.filter(r=>ok(r[2])||r[6].some(ok));
@@ -524,7 +561,7 @@ section.abbr h2{font-size:1.05rem;margin:0 0 8px}
     if(view==='abbr') return;
     if(view==='all'&&wkF) return renderWork();
     const q0=fold($('q').value.trim()); const my=++searchSeq;
-    browseAll=false;
+    browseAll=false; LEM=new Set();
     if(!q0&&cur==='*'){
       browseAll=true; data=[]; list=[]; shown=0;
       allQueue=lettersOf().filter(l=>l[2]>0).map(l=>l[1]);
@@ -542,8 +579,10 @@ section.abbr h2{font-size:1.05rem;margin:0 0 8px}
         await getJ(key+'/index');
         const idx=cache[key+'/index'];
         const slugs=Object.keys(idx).filter(s=>('\n'+idx[s]).includes('\n'+q));
+        const lem=await lemmasOf(q); if(my!==searchSeq) return; LEM=new Set(lem);
+        const lslugs=lem.length?Object.keys(idx).filter(s=>lem.some(l=>('\n'+idx[s]+'\n').includes('\n'+l+'\n'))):[];
         if(slugs.length>12){ if(my===searchSeq){$('count').textContent='';msg('찾는 낱말이 너무 많습니다 ('+slugs.length+'개 글자). 조금 더 길게 넣어 주세요.')} return}
-        const parts=await Promise.all(slugs.map(async s=>{const k=key+'/'+s;await getJ(k);return cache[k]}));
+        const parts=await Promise.all([...new Set([...slugs,...lslugs])].map(async s=>{const k=key+'/'+s;await getJ(k);return cache[k]}));
         if(my!==searchSeq) return;
         data=[].concat(...parts);
       }catch(e){msg(fail);return}
@@ -551,7 +590,7 @@ section.abbr h2{font-size:1.05rem;margin:0 0 8px}
     if(my!==searchSeq) return;
     const [l0,q]=filter(); let l=q?l0:l0.filter(g=>g[1]!==null); if(view==='gl') l=l.filter(glOk); list=l; shown=0;
     const total=view==='all'?data.filter(g=>g[1]!==null).length:list.length;
-    $('count').textContent=q?'전체에서 '+list.length.toLocaleString()+'개 찾음':total.toLocaleString()+'개';
+    $('count').textContent=q?'전체에서 '+list.length.toLocaleString()+'개 찾음'+(LEM.size?' · 「'+$('q').value.trim()+'」를 '+[...LEM].slice(0,6).join(', ')+([...LEM].length>6?' …':'')+'의 변화형으로 보고 원형도 함께 찾음':''):total.toLocaleString()+'개';
     if(!list.length){msg(q?'모든 글자에서 찾아보았지만 이 낱말로 시작하는 표제어가 없습니다.':'이 글자에는 표제어가 없습니다.');return}
     if(view==='all') $('cards').innerHTML=''; else $('rows').innerHTML='';
     if(view==='all'&&!q&&resumeAt){const i=list.findIndex(g=>g[0]===resumeAt);resumeAt=null;if(i>0){shown=Math.max(0,i-1);$('cards').innerHTML='<div class="resumebar">이 글자의 '+(shown+1).toLocaleString()+'번째 표제어부터 보여 줍니다. <button type="button" id="resumeTop">이 글자 처음부터 보기</button></div>'}}
@@ -597,7 +636,7 @@ section.abbr h2{font-size:1.05rem;margin:0 0 8px}
       +'<div class="wk-note"></div></section>';
   }
   let wkPaint=0;
-  function paintWork(){cancelAnimationFrame(wkPaint);wkPaint=requestAnimationFrame(paintWorkNow)}
+  function paintWork(){fillSplit();cancelAnimationFrame(wkPaint);wkPaint=requestAnimationFrame(paintWorkNow)}
   async function paintWorkNow(){
     const boxes=[...document.querySelectorAll('#cards .work')]; if(!boxes.length) return;
     const ids=new Set();
@@ -864,7 +903,7 @@ section.abbr h2{font-size:1.05rem;margin:0 0 8px}
   window.addEventListener('hashchange',()=>{const [d,s]=fromHash();const curKey=view==='all'?'all':view==='abbr'?'abbr':dict&&dict.id;if(d!==curKey||(s==='all'?'*':s)!==cur) nav(d,s)});
   fetch('data/abbr.json').then(r=>r.json()).then(a=>{ABBR=a;for(const k in a){AB[k]=new Map(a[k].map(x=>[nab(x[0]),x]))};if(view==='abbr')drawAbbr();else if(data.length)render()}).catch(()=>{});
   fetch('data/dicts.json').then(r=>r.json()).then(m=>{
-    meta=m; dicts=m.dicts; dicts.forEach(d=>{if(d.kind==='gloss')GLOSS.add(d.id);if(d.packed)PACKED.add(d.id)});
+    meta=m; dicts=m.dicts; dicts.forEach(d=>{if(d.kind==='gloss')GLOSS.add(d.id);if(d.packed)PACKED.add(d.id);if(d.gz)GZ.add(d.id)});
     $('dicts').addEventListener('click',e=>{const b=e.target.closest('button');if(b) nav(b.dataset.id,cur)});
     $('letters').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled) nav(view==='all'?'all':dict.id,b.dataset.slug,true)});
     $('vDict').addEventListener('click',()=>nav(dict&&dict.id!=='gl'&&!GLOSS.has(dict.id)?dict.id:dicts[0].id,cur));
