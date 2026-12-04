@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Noto_Sans, Noto_Serif } from "next/font/google";
 import { BottomTabBar } from "@/components/layout/bottom-tab-bar";
 import { Sidebar } from "@/components/layout/sidebar";
@@ -31,6 +31,14 @@ export const metadata: Metadata = {
   description: `${SERVICE_TAGLINE} — 빠알리 원문과 여러 번역을 문장마다 나란히 놓고 읽습니다.`,
   // 시험 사이트는 검색 엔진에 나오지 않게 한다. 사이트를 올리는 곳에서 NEXT_PUBLIC_NOINDEX=1 로 켠다.
   ...(process.env.NEXT_PUBLIC_NOINDEX === "1" ? { robots: { index: false, follow: false } } : {}),
+};
+
+// 휴대폰 주소창 색을 위쪽 호박색 머리줄과 맞춘다 (globals.css 의 --primary 와 같은 값, 밝은·어두운 화면)
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#b45309" },
+    { media: "(prefers-color-scheme: dark)", color: "#eea05a" },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

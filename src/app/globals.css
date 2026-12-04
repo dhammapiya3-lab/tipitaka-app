@@ -208,6 +208,9 @@
   }
   html {
     @apply font-sans;
+    /* 휴대폰에서 낱말·단추를 누를 때 회색 사각형이 번쩍이지 않게, 두 번 눌러 확대할 때의 지연도 없앤다 (손가락 두 개로 확대는 그대로) */
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
   }
   /* 빠알리 글(경 이름 등)은 lang="pi" 만 붙이면 빠알리 글꼴로 */
   [lang="pi"] {
@@ -310,4 +313,16 @@
 /* 설정 "이본 표기 감추기": 빠알리 원문의 다른 판본 글자 차이 [..] 를 감춘다 (inline-text.tsx 의 data-pali-variant — 메뉴 단추들이 쓰는 data-variant 와 겹치지 않게) */
 .hide-variants [data-pali-variant] {
   display: none;
+}
+
+/* 기기에서 "동작 줄이기"를 켠 사람에게는 화면 움직임(창 열림·부드러운 스크롤 등)을 끈다 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

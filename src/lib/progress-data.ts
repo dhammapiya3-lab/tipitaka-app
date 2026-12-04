@@ -22,13 +22,15 @@ export function progressData(): ProgressNikaya[] {
         .map((top) => ({
           name: nodeName(top),
           leaves: getLeafGroups({ ...n, nodes: [top] })
-            .map(({ node }) => ({
-              name: nodeName(node),
-              suttas: node.suttas
-                .filter((s) => s.editions.length > 0)
-                .map((s) => [s.id, hasKorean(s)] as [string, boolean]),
-            }))
-            .filter((leaf) => leaf.suttas.length > 0),
+            .map(({ node }) => {
+              const suttas = node.suttas.filter((s) => s.editions.length > 0);
+              return {
+                name: nodeName(node),
+                ids: suttas.map((s) => s.id).join(" "),
+                ko: suttas.map((s) => (hasKorean(s) ? "1" : "0")).join(""),
+              };
+            })
+            .filter((leaf) => leaf.ids.length > 0),
         })),
     }));
 }

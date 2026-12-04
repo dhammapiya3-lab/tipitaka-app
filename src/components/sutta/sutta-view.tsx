@@ -1107,7 +1107,13 @@ export function SuttaView({
     requestAnimationFrame(() =>
       document
         .getElementById(ttsCurrent)
-        ?.scrollIntoView({ block: "center", behavior: "smooth" }),
+        ?.scrollIntoView({
+          block: "center",
+          // "동작 줄이기"를 켠 기기에서는 부드럽게 굴리지 않고 바로 옮긴다
+          behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+            ? "auto"
+            : "smooth",
+        }),
     );
   }, [ttsCurrent]);
 

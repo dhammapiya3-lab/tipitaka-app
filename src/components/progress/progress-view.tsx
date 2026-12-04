@@ -2,7 +2,7 @@
 
 import { ChevronDown, Download, Upload } from "lucide-react";
 import Link from "next/link";
-import { useRef, useState, useSyncExternalStore } from "react";
+import { useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -14,20 +14,48 @@ import { useReadStore, type ReadRecord } from "@/store/read";
 /** 경 하나: [경 번호, 한글 번역이 있는지] */
 export type ProgressSutta = [id: string, korean: boolean];
 
-export interface ProgressLeaf {
+/**
+ * 페이지에 실어 보내는 꼴 — 짧게: 경 번호는 빈칸으로 이어 붙이고(ids),
+ * 한글 번역 여부는 같은 순서의 "1"/"0" 글자(ko)로 (경 약 5,700개라 페이지가 무거워지지 않게).
+ */
+export interface ProgressNikaya {
+  id: string;
+  name: string;
+  groups: {
+    name: string;
+    leaves: { name: string; ids: string; ko: string }[];
+  }[];
+}
+
+interface ProgressLeaf {
   name: string;
   suttas: ProgressSutta[];
 }
 
-export interface ProgressGroup {
+interface ProgressGroup {
   name: string;
   leaves: ProgressLeaf[];
 }
 
-export interface ProgressNikaya {
+interface Nikaya {
   id: string;
   name: string;
   groups: ProgressGroup[];
+}
+
+function decode(nikayas: ProgressNikaya[]): Nikaya[] {
+  return nikayas.map((n) => ({
+    ...n,
+    groups: n.groups.map((g) => ({
+      name: g.name,
+      leaves: g.leaves.map((l) => ({
+        name: l.name,
+        suttas: l.ids
+          .split(" ")
+          .map((id, i): ProgressSutta => [id, l.ko[i] === "1"]),
+      })),
+    })),
+  }));
 }
 
 type Scope = "korean" | "all";
@@ -69,7 +97,12 @@ function Count({ done, total }: { done: number; total: number }) {
  * 진도표 (내 서재 맨 위) — 전체 막대, 니까야를 펼치면 품별 막대, 품을 펼치면 경마다 칸 하나(다 읽은 경은 호박색).
  * 칸을 누르면 그 경으로 간다. 다 읽음 표시는 경 목록·경 끝에서 사용자가 직접 한다.
  */
-export function ProgressView({ nikayas }: { nikayas: ProgressNikaya[] }) {
+export function ProgressView({
+  nikayas: packed,
+}: {
+  nikayas: ProgressNikaya[];
+}) {
+  const nikayas = useMemo(() => decode(packed), [packed]);
   const read = useReadStore((s) => s.items);
   const importItems = useReadStore((s) => s.importItems);
   const [scope, setScope] = useState<Scope>("korean");
@@ -216,7 +249,7 @@ function NikayaProgress({
   scope,
   read,
 }: {
-  nikaya: ProgressNikaya;
+  nikaya: Nikaya;
   scope: Scope;
   read: ReadRecord;
 }) {
@@ -224,9 +257,14 @@ function NikayaProgress({
     g.leaves.flatMap((l) => l.suttas),
   );
   const c = count(suttas, scope, read);
+  // 펼쳤을 때만 안을 그린다 (접힌 동안 경 칸 수천 개를 미리 그리지 않게)
+  const [open, setOpen] = useState(false);
   if (c.total === 0) return null;
   return (
-    <details className="group/n border-t">
+    <details
+      className="group/n border-t"
+      onToggle={(e) => setOpen(e.currentTarget.open)}
+    >
       <summary className="flex cursor-pointer list-none items-center gap-3 py-3 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
         <span className="min-w-0 flex-1 text-sm font-bold">{nikaya.name}</span>
         <span className="w-20 shrink-0">
@@ -238,11 +276,13 @@ function NikayaProgress({
           aria-hidden
         />
       </summary>
-      <div className="mb-2 ml-3 flex flex-col border-l pl-3">
-        {nikaya.groups.map((g) => (
-          <GroupProgress key={g.name} group={g} scope={scope} read={read} />
-        ))}
-      </div>
+      {open ? (
+        <div className="mb-2 ml-3 flex flex-col border-l pl-3">
+          {nikaya.groups.map((g) => (
+            <GroupProgress key={g.name} group={g} scope={scope} read={read} />
+          ))}
+        </div>
+      ) : null}
     </details>
   );
 }
@@ -261,9 +301,13 @@ function GroupProgress({
     scope,
     read,
   );
+  const [open, setOpen] = useState(false);
   if (c.total === 0) return null;
   return (
-    <details className="group/p border-t first:border-t-0">
+    <details
+      className="group/p border-t first:border-t-0"
+      onToggle={(e) => setOpen(e.currentTarget.open)}
+    >
       <summary className="flex cursor-pointer list-none items-center gap-3 py-2.5 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
         <span className="min-w-0 flex-1 text-sm font-medium">{group.name}</span>
         <span className="w-16 shrink-0">
@@ -275,37 +319,39 @@ function GroupProgress({
           aria-hidden
         />
       </summary>
-      <div className="flex flex-col gap-2 pb-3">
-        {group.leaves.map((leaf) => {
-          const list = leaf.suttas.filter(inScope(scope));
-          if (list.length === 0) return null;
-          return (
-            <div key={leaf.name}>
-              {group.leaves.length > 1 || leaf.name !== group.name ? (
-                <div className="mb-1 text-xs text-muted-foreground">
-                  {leaf.name}
+      {open ? (
+        <div className="flex flex-col gap-2 pb-3">
+          {group.leaves.map((leaf) => {
+            const list = leaf.suttas.filter(inScope(scope));
+            if (list.length === 0) return null;
+            return (
+              <div key={leaf.name}>
+                {group.leaves.length > 1 || leaf.name !== group.name ? (
+                  <div className="mb-1 text-xs text-muted-foreground">
+                    {leaf.name}
+                  </div>
+                ) : null}
+                <div className="flex flex-wrap gap-1">
+                  {list.map(([id]) => (
+                    <Link
+                      key={id}
+                      href={suttaHref(id)}
+                      title={`${suttaLabel(id)}${read[id] ? " · 다 읽음" : ""}`}
+                      aria-label={`${suttaLabel(id)}${read[id] ? " 다 읽음" : " 아직 안 읽음"}`}
+                      className={cn(
+                        "size-4 rounded-[3px] outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                        read[id]
+                          ? "bg-primary"
+                          : "bg-muted hover:bg-amber-200 dark:hover:bg-border",
+                      )}
+                    />
+                  ))}
                 </div>
-              ) : null}
-              <div className="flex flex-wrap gap-1">
-                {list.map(([id]) => (
-                  <Link
-                    key={id}
-                    href={suttaHref(id)}
-                    title={`${suttaLabel(id)}${read[id] ? " · 다 읽음" : ""}`}
-                    aria-label={`${suttaLabel(id)}${read[id] ? " 다 읽음" : " 아직 안 읽음"}`}
-                    className={cn(
-                      "size-4 rounded-[3px] outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                      read[id]
-                        ? "bg-primary"
-                        : "bg-muted hover:bg-amber-200 dark:hover:bg-border",
-                    )}
-                  />
-                ))}
               </div>
-            </div>
-          );
-        })}
-      </div>
+            );
+          })}
+        </div>
+      ) : null}
     </details>
   );
 }
