@@ -63,10 +63,12 @@ header .sp{flex:1}
 #main{display:grid;gap:16px;min-width:0}
 .crumb{font-size:13px;color:var(--muted)}
 .crumb b{color:var(--primary)}
+.ref b.pn{color:var(--fg2);font-weight:600}
 .stitle{font-family:var(--pali);font-size:20px;font-weight:700;margin:4px 0 2px}
 .tools{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
 .pg{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin:18px 0 8px;padding-top:8px;border-top:1px dashed var(--border);font-size:12px;color:var(--muted)}
 .pg b{color:var(--primary);font-size:13px}
+.pn{font-family:var(--pali);font-size:1.04em;font-style:normal;color:var(--fg2);overflow-wrap:anywhere}
 .seg{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;padding:5px 6px;border-radius:8px;scroll-margin-top:90px}
 .seg .id{font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums;padding-top:5px;white-space:nowrap;cursor:pointer;background:none;border:0;text-align:left}
 .seg .id:hover{color:var(--primary)}
@@ -208,6 +210,8 @@ $('treeToggle').addEventListener('click',()=>{const o=$('treeCard').classList.to
 /* ---------- 읽기 ---------- */
 let curSec=null,showId=load('pts-showid')!=='0';
 function mmOf(d,v,p){return d.mm[v+'.'+p]||''}
+/* 미얀마본 책 이름은 빠알리 글꼴로 */
+function mmH(mm){const m=mm.match(/^(.*?)((?:\s+\d+권)?\s+\d+쪽)$/);return m?'<i class="pn">'+esc(m[1])+'</i>'+esc(m[2]):'<i class="pn">'+esc(mm)+'</i>'}
 async function openSec(id,segId,words){
   const meta=SEC[id];if(!meta){toast('그런 번호를 찾지 못했습니다');return}
   const b=BOOK[meta.book];const s=meta.s;
@@ -215,14 +219,14 @@ async function openSec(id,segId,words){
   const d=await book(b.c);const sec=d.secs[d.map[id]];curSec=id;
   document.querySelectorAll('.sec[aria-current]').forEach(x=>x.removeAttribute('aria-current'));
   const i=b.secs.findIndex(x=>x[0]===id);const prev=b.secs[i-1],next=b.secs[i+1];
-  let h='<div class="crumb"><b>'+PIT[b.pit][1]+'</b> · '+esc(b.n)+(b.vols.length>1||['D','M','S','A','Ja','Vin'].includes(b.ab)?' · '+esc(b.ab+' '+volLab(b,s[3])):'')+(s[2]?' · '+esc(s[2]):'')+'</div>';
+  let h='<div class="crumb"><b>'+PIT[b.pit][1]+'</b> · <i class="pn">'+esc(b.n)+'</i>'+(b.vols.length>1||['D','M','S','A','Ja','Vin'].includes(b.ab)?' · <i class="pn">'+esc(b.ab+' '+volLab(b,s[3]))+'</i>':'')+(s[2]?' · <i class="pn">'+esc(s[2])+'</i>':'')+'</div>';
   const NL=numLab(s);
   h+='<div class="stitle">'+(NL?esc(NL)+(s[1]?' · ':''):'')+esc(s[1]||(NL?'':id))+'</div>'+(s[7]&&s[8]&&NL.includes('(')?'<div class="crumb">앞 번호는 PTS본(구번호), 괄호 안은 SuttaCentral(신번호)입니다.</div>':'')+'<div class="crumb">마디 번호 <b>'+esc(id)+'</b> · PTS '+esc(ptsRef(b,s[3],s[4]))+(s[5]!==s[4]?'–'+s[5]:'')+' · 문장 '+sec[1].filter(x=>x[0]).length.toLocaleString()+'개</div>';
   h+='<div class="tools"><button class="btn sm" type="button" data-act="ids">'+(showId?'문장 번호 숨기기':'문장 번호 보이기')+'</button><button class="btn sm" type="button" data-act="tsv">번호·쪽·원문 표로 복사</button><button class="btn sm" type="button" data-act="link">이 마디 주소 복사</button></div>';
   h+='<div id="segs" class="'+(showId?'':'noid')+'">';
   let lastP=null;const ws=words||[];
   for(const x of sec[1]){
-    if(x[2]!==lastP&&x[2]!=null){lastP=x[2];const mm=mmOf(d,s[3],x[2]);h+='<div class="pg" id="p-'+x[2]+'"><b>PTS '+esc(ptsRef(b,s[3],x[2]))+'</b>'+(mm?'<span>미얀마본 '+esc(mm)+'</span>':'')+'</div>'}
+    if(x[2]!==lastP&&x[2]!=null){lastP=x[2];const mm=mmOf(d,s[3],x[2]);h+='<div class="pg" id="p-'+x[2]+'"><b>PTS '+esc(ptsRef(b,s[3],x[2]))+'</b>'+(mm?'<span>미얀마본 '+mmH(mm)+'</span>':'')+'</div>'}
     const t=clean(x[3]);
     h+='<div class="seg '+x[1]+(segId&&x[0]===segId?' hit':'')+'"'+(x[0]?' id="s-'+esc(x[0])+'"':'')+'>'+(x[0]?'<button class="id" type="button" data-cp="'+esc(x[0])+'" title="번호 복사">'+esc(x[0].slice(id.length+1))+'</button>':'<span class="id"></span>')+'<div class="tx">'+(ws.length?hl(t,ws):esc(t))+'</div></div>';
   }
@@ -317,7 +321,7 @@ async function more(){
       const sec=d.secs[r.si],ff=F[r.si],meta=SEC[sec[0]].s;
       for(;r.gi<sec[1].length&&n<PAGE;r.gi++){const x=sec[1][r.gi];if(!x[0])continue;
         if(r.res.every(re=>re.test(ff[r.gi]))){const mm=mmOf(d,meta[3],x[2]);const t=clean(x[3]);
-          add+='<div class="hitc"><div class="ref"><b>'+esc(b.n)+'</b> · PTS '+esc(ptsRef(b,meta[3],x[2]))+(mm?' · 미얀마본 '+esc(mm):'')+' · '+esc(x[0])+(meta[1]?' · '+esc(meta[1]):'')+'</div><div class="tx">'+hl(t,r.words)+'</div><div class="acts"><button class="btn sm" type="button" data-open="'+esc(x[0])+'">이 자리 읽기</button><button class="btn sm" type="button" data-copy="'+esc(t+' — PTS '+ptsRef(b,meta[3],x[2])+(mm?', 미얀마본 '+mm:'')+' ['+x[0]+']')+'">원문과 출처 복사</button></div></div>';n++}}
+          add+='<div class="hitc"><div class="ref"><b class="pn">'+esc(b.n)+'</b> · PTS '+esc(ptsRef(b,meta[3],x[2]))+(mm?' · 미얀마본 '+mmH(mm):'')+' · '+esc(x[0])+(meta[1]?' · <i class="pn">'+esc(meta[1])+'</i>':'')+'</div><div class="tx">'+hl(t,r.words)+'</div><div class="acts"><button class="btn sm" type="button" data-open="'+esc(x[0])+'">이 자리 읽기</button><button class="btn sm" type="button" data-copy="'+esc(t+' — PTS '+ptsRef(b,meta[3],x[2])+(mm?', 미얀마본 '+mm:'')+' ['+x[0]+']')+'">원문과 출처 복사</button></div></div>';n++}}
       if(r.gi<sec[1].length)break;
     }
     if(r.si>=d.secs.length){r.bi++;r.si=0;r.gi=0}
