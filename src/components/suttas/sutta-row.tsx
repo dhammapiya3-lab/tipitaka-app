@@ -5,7 +5,7 @@ import Link from "next/link";
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { ReadCheck } from "@/components/shared/read-mark";
 import { HIDE_WHEN_ONLY_READABLE } from "@/lib/constants";
-import { suttaHref, suttaLabel } from "@/lib/format";
+import { suttaHref, suttaLabel, suttaLabelWithAlt } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { Edition } from "@/types";
 
@@ -70,7 +70,7 @@ export function SuttaRow({
   const title = (
     <div className="flex flex-wrap items-baseline gap-x-1.5">
       <span className="shrink-0 text-xs font-bold text-primary">
-        {suttaLabel(sutta.id)}
+        {suttaLabelWithAlt(sutta.id)}
       </span>
       {sutta.nameKo ? (
         <h4 className="text-sm font-bold">{sutta.nameKo}</h4>

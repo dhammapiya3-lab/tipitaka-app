@@ -1,9 +1,26 @@
+import altNumbersJson from "@/data/alt-numbers.json";
+import { altNumbersSchema } from "@/lib/schemas";
+
 /** 경 번호 표시: dn22 → DN 22, sn1.1 → SN 1.1 */
 export function suttaLabel(id: string): string {
   return id.replace(
     /^([a-z]+(?:-[a-z]+)*)/,
     (letters) => `${letters.toUpperCase()} `,
   );
+}
+
+/** 옛 경 번호 자료 전체 (정보 화면에서 수·출처를 보일 때) */
+export const altNumbers = altNumbersSchema.parse(altNumbersJson);
+
+/** 수따센따 옛 경 번호 (예: sn35.238 → "SN 35.197"). 없으면 null */
+export function suttaAltNumber(id: string): string | null {
+  return altNumbers.alt[id] ?? null;
+}
+
+/** 경 번호 + 옛 번호: sn35.238 → "SN 35.238 (SN 35.197)". 옛 번호가 없으면 suttaLabel 과 같다 */
+export function suttaLabelWithAlt(id: string): string {
+  const alt = suttaAltNumber(id);
+  return alt ? `${suttaLabel(id)} (${alt})` : suttaLabel(id);
 }
 
 export function formatCount(n: number): string {

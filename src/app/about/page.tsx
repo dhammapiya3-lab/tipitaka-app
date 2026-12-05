@@ -4,7 +4,7 @@ import { EditionInfoDialog } from "@/components/about/edition-details";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { LANGUAGE_LABELS, LICENSE_UNKNOWN } from "@/lib/constants";
 import { allSuttas, editions, peuVersion, sinhalaVersion } from "@/lib/data";
-import { suttaLabel } from "@/lib/format";
+import { altNumbers, suttaLabel } from "@/lib/format";
 
 export const metadata: Metadata = { title: "정보" };
 
@@ -166,6 +166,59 @@ export default function AboutPage() {
                   E-Piṭaka — CC BY-NC 4.0 (비영리, 출처 표시)
                 </td>
               </tr>
+              <tr className="border-t">
+                <td className="px-5 py-3 font-semibold text-foreground">
+                  <EditionInfoDialog
+                    title="옛 경 번호 (SuttaCentral)"
+                    label="옛 경 번호 (SuttaCentral)"
+                  >
+                    <div className="flex flex-col gap-3 text-[15px] leading-7 text-gray-600 dark:text-muted-foreground">
+                      <p>
+                        경 목록과 경 화면 위쪽의 경 번호 옆 괄호 안에 옛 번호를
+                        함께 적었습니다. 예: SN 35.238 (SN 35.197). 앞의 새
+                        번호는 6차 결집본의 문단 번호를 따른 것이고, 괄호 안은
+                        SuttaCentral이 옛 번호로 적어 둔 값입니다.
+                      </p>
+                      <p>
+                        <span className="font-semibold text-foreground">
+                          그대로 옮긴 것
+                        </span>{" "}
+                        — 경{" "}
+                        {Object.keys(altNumbers.alt).length -
+                          altNumbers.joined.length}
+                        개는 SuttaCentral과 경 묶음이 같아서 SuttaCentral에 적힌
+                        옛 번호를 그대로 옮겼습니다.
+                      </p>
+                      <p>
+                        <span className="font-semibold text-foreground">
+                          합친 것
+                        </span>{" "}
+                        — 경 {altNumbers.joined.length}개는 이 사이트가 6차
+                        결집본처럼 여러 경을 하나로 묶었고 SuttaCentral은 나누어
+                        적었습니다. 이런 경은 SuttaCentral에 적힌 첫 경과 끝
+                        경의 옛 번호를 이 사이트가 합쳐 적었습니다. 예: SN
+                        35.171–173 (SN 35.168a–c). 이 합친 표기는 SuttaCentral에
+                        그대로 있는 것이 아닙니다.
+                      </p>
+                      <p>
+                        <span className="font-semibold text-foreground">
+                          출처
+                        </span>{" "}
+                        — SuttaCentral sc-data (github.com/suttacentral/sc-data)
+                        structure/text_extra_info.json 의 alt_acronym
+                        {altNumbers.source
+                          ? ` (${altNumbers.source.date} 자료)`
+                          : ""}
+                      </p>
+                    </div>
+                  </EditionInfoDialog>
+                </td>
+                <td className="px-3 py-3 whitespace-nowrap">-</td>
+                <td className="px-3 py-3">
+                  SN·AN·Iti 경 {Object.keys(altNumbers.alt).length}개
+                </td>
+                <td className="px-5 py-3">{LICENSE_UNKNOWN}</td>
+              </tr>
             </tbody>
           </table>
         </CardContent>
@@ -274,10 +327,11 @@ export default function AboutPage() {
               Pāḷi Text Society’s Pāḷi-English Dictionary (PTS PED)
             </span>{" "}
             — T. W. Rhys Davids와 William Stede의 사전을 Ānandajoti Bhikkhu가
-            고친 개정판(2025)입니다. 자료: ancient-buddhist-texts.net 에서 공개한
-            PTSPED.json(2025년 7월 24일 고침, 16,351항목). © Pali Text Society,
-            CC BY-NC 3.0. 이 개정판에 없는 표제어 116개는 예전에 쓰던 Buddhadust
-            디지털판의 뜻풀이를 그대로 두고 &ldquo;예전 판&rdquo;이라고 표시했습니다.
+            고친 개정판(2025)입니다. 자료: ancient-buddhist-texts.net 에서
+            공개한 PTSPED.json(2025년 7월 24일 고침, 16,351항목). © Pali Text
+            Society, CC BY-NC 3.0. 이 개정판에 없는 표제어 116개는 예전에 쓰던
+            Buddhadust 디지털판의 뜻풀이를 그대로 두고 &ldquo;예전
+            판&rdquo;이라고 표시했습니다.
           </p>
           <p>
             <span className="font-semibold text-foreground">
@@ -323,26 +377,27 @@ export default function AboutPage() {
             — Path Nirvana Foundation이 정리해 GitHub
             (github.com/pnfo/pali-sinhala-dictionary)에 공개한 두 사전입니다.
             Buddhadatta 사전 약 1만 9천 항목, Sumaṅgala 사전 약 2만 3천
-            항목이며, 뜻풀이는 싱할라어입니다. 싱할라 글자 표제어를 로마자로 옮겨
-            찾게 했고, 뜻풀이 첫 줄에 원래 표제어(와 원서 쪽)를 그대로 둡니다.
-            사용 허락: Path Nirvana Foundation이 사용을 허락하며, 계속 오류를
-            고치고 있으니 저장소의 최신 자료를 쓰도록 요청했습니다(2026-11). 그래서
-            매달 저장소의 새 자료를 확인합니다. 저장소에는 따로 라이선스 파일이
-            없습니다. (사용한 판: {sinhalaVersion})
+            항목이며, 뜻풀이는 싱할라어입니다. 싱할라 글자 표제어를 로마자로
+            옮겨 찾게 했고, 뜻풀이 첫 줄에 원래 표제어(와 원서 쪽)를 그대로
+            둡니다. 사용 허락: Path Nirvana Foundation이 사용을 허락하며, 계속
+            오류를 고치고 있으니 저장소의 최신 자료를 쓰도록
+            요청했습니다(2026-11). 그래서 매달 저장소의 새 자료를 확인합니다.
+            저장소에는 따로 라이선스 파일이 없습니다. (사용한 판:{" "}
+            {sinhalaVersion})
           </p>
           <p>
             <span className="font-semibold text-foreground">
               Tipiṭaka Pāḷi-Myanmar Abhidhān
             </span>{" "}
-            — 『တိပိဋက ပါဠိ-မြန်မာ အဘိဓာန်』. 삼장의 빠알리어를 미얀마어로 풀이한
-            사전입니다.
+            — 『တိပိဋက ပါဠိ-မြန်မာ အဘိဓာန်』. 삼장의 빠알리어를 미얀마어로
+            풀이한 사전입니다.
           </p>
           <p>
             <span className="text-foreground">기획·출판:</span> 1950년대에
-            편찬을 시작했습니다. 제1권은 1964년 버마 연방 불교교단
-            평의회(Union of Burma Buddha Sāsana Council)가 펴냈고, 그 뒤의
-            권들은 미얀마 종교부 교법 진흥·포교국(Department for the Promotion
-            and Propagation of the Sāsana)이 펴냈습니다.
+            편찬을 시작했습니다. 제1권은 1964년 버마 연방 불교교단 평의회(Union
+            of Burma Buddha Sāsana Council)가 펴냈고, 그 뒤의 권들은 미얀마
+            종교부 교법 진흥·포교국(Department for the Promotion and Propagation
+            of the Sāsana)이 펴냈습니다.
           </p>
           <p>
             <span className="text-foreground">편찬:</span> 학승 다섯 팀이
@@ -374,19 +429,20 @@ export default function AboutPage() {
               Tipiṭaka Pāḷi-Myanmā Abhidhāna (abhidhana.buddha-dhamma.net)
             </a>{" "}
             — 스페인 불교학 연구소(IEBH)가 25권 전체를 글자 인식(OCR)으로
-            디지털화한 사이트입니다. 낱말마다 권·쪽과 인쇄본 쪽 그림을 함께
-            보여 주고, 영어·스페인어 뜻풀이는 아직 검토하지 않은 AI
-            번역입니다. 이 사이트의 사전 자료로 쓰지는 않았습니다.
+            디지털화한 사이트입니다. 낱말마다 권·쪽과 인쇄본 쪽 그림을 함께 보여
+            주고, 영어·스페인어 뜻풀이는 아직 검토하지 않은 AI 번역입니다. 이
+            사이트의 사전 자료로 쓰지는 않았습니다.
           </p>
           <p>
             <span className="font-semibold text-foreground">
               미얀마어 위키낱말사전 (my.wiktionary.org)
             </span>{" "}
-            — 사전에서 미얀마 글자로 찾으면 나오는 미얀마어 뜻과 영어 뜻입니다. 위키미디어 덤프(2026-11-01)에서
-            미얀마어 낱말 약 2만 1천 개를 가져왔습니다. 미얀마어는 띄어쓰기가 거의
-            없어서 사전에 있는 가장 긴 낱말부터 맞춰 낱말을 나누므로, 미얀마
-            글자로 적은 빠알리어 낱말이 엉뚱하게 나뉠 수 있습니다. 이용 조건: CC
-            BY-SA 4.0 (출처를 밝히고 같은 조건으로 공유).
+            — 사전에서 미얀마 글자로 찾으면 나오는 미얀마어 뜻과 영어 뜻입니다.
+            위키미디어 덤프(2026-11-01)에서 미얀마어 낱말 약 2만 1천 개를
+            가져왔습니다. 미얀마어는 띄어쓰기가 거의 없어서 사전에 있는 가장 긴
+            낱말부터 맞춰 낱말을 나누므로, 미얀마 글자로 적은 빠알리어 낱말이
+            엉뚱하게 나뉠 수 있습니다. 이용 조건: CC BY-SA 4.0 (출처를 밝히고
+            같은 조건으로 공유).
           </p>
           <p>
             <span className="font-semibold text-foreground">
@@ -394,22 +450,23 @@ export default function AboutPage() {
             </span>{" "}
             — 영어 위키낱말사전에 실린 미얀마어 낱말의 영어 뜻·로마자 표기·발음
             기호·어원입니다. 사전에서 미얀마 글자로 찾으면 다른 두 사전과 함께
-            나옵니다. 자료: kaikki.org 가 wiktextract 로
-            정리한 미얀마어 파일(2026-11-19에 받음, 낱말 약 8천 5백 개). 이용 조건:
-            CC BY-SA 4.0 (출처를 밝히고 같은 조건으로 공유).
+            나옵니다. 자료: kaikki.org 가 wiktextract 로 정리한 미얀마어
+            파일(2026-11-19에 받음, 낱말 약 8천 5백 개). 이용 조건: CC BY-SA 4.0
+            (출처를 밝히고 같은 조건으로 공유).
           </p>
           <p>
             <span className="font-semibold text-foreground">
               우 호크 세인 『미얀마어-영어-빠알리어 사전』 (U Hoke Sein, The
               Universal Burmese-English-Pali Dictionary)
             </span>{" "}
-            — 우 호크 세인(ဦးဟုတ်စိန်, 1890–1984)이 펴낸 미얀마어 낱말의 영어 뜻과
-            빠알리어 대응어 사전입니다. 사전에서 미얀마 글자로 찾으면 위키낱말사전과
-            함께 나옵니다. 자료: Pn Daza 스님의 MEP Dictionary 앱 저장소
-            (github.com/pndaza/mep_dictionary, 2026-05-30판, 71,427항목). 그
-            저장소에 따르면 자료는 붓다쩨따만(ဗုဒ္ဓစေတမန်)이 낸 iOS 앱에서 가져왔고,
-            원서 약 300쪽은 아직 입력되지 않았습니다. 저장소에는 라이선스가 적혀
-            있지 않습니다. 같은 자료를 정리한 Hugging Face 공개본
+            — 우 호크 세인(ဦးဟုတ်စိန်, 1890–1984)이 펴낸 미얀마어 낱말의 영어
+            뜻과 빠알리어 대응어 사전입니다. 사전에서 미얀마 글자로 찾으면
+            위키낱말사전과 함께 나옵니다. 자료: Pn Daza 스님의 MEP Dictionary 앱
+            저장소 (github.com/pndaza/mep_dictionary, 2026-05-30판, 71,427항목).
+            그 저장소에 따르면 자료는 붓다쩨따만(ဗုဒ္ဓစေတမန်)이 낸 iOS 앱에서
+            가져왔고, 원서 약 300쪽은 아직 입력되지 않았습니다. 저장소에는
+            라이선스가 적혀 있지 않습니다. 같은 자료를 정리한 Hugging Face
+            공개본
             (huggingface.co/datasets/freococo/myanmar-english-pali-dictionary)은
             &ldquo;연구와 교육 목적으로만 공유&rdquo;하며 &ldquo;상업적 이용은
             권리자의 추가 허락이 필요할 수 있다&rdquo;고 밝히고 있습니다.
@@ -420,30 +477,33 @@ export default function AboutPage() {
             </span>{" "}
             — G. P. Malalasekera의 빠알리 고유명사 사전(사람·곳·경 이름)을
             Ānandajoti Bhikkhu가 고친 개정판(2025)입니다. 자료:
-            ancient-buddhist-texts.net 에서 공개한 DPPN.json(2025년 7월 24일 고침,
-            13,641항목). 이용 조건: CC BY-SA 4.0. 개정자는 이 판이 원서를 그대로 옮긴
-            것이 아니어서(이름 표기를 찾기 쉽게 맞추는 등) 인용할 때는 인쇄본을 확인하라고
-            밝히고 있습니다.
+            ancient-buddhist-texts.net 에서 공개한 DPPN.json(2025년 7월 24일
+            고침, 13,641항목). 이용 조건: CC BY-SA 4.0. 개정자는 이 판이 원서를
+            그대로 옮긴 것이 아니어서(이름 표기를 찾기 쉽게 맞추는 등) 인용할
+            때는 인쇄본을 확인하라고 밝히고 있습니다.
           </p>
           <p>
             <span lang="pi" className="font-semibold text-foreground">
               주석서 풀이 (Aṭṭhakathā·Ṭīkā · CST Bold Definitions)
             </span>{" "}
             — 주석서·복주석서 등이 풀이하는 말(원문에 굵게 찍힌 표제어, 보통
-            &ldquo;~ti&rdquo; 앞)을 모아 낱말로 찾게 한 것입니다. 두 자료를 합쳤습니다.
-            (1) 이 사이트에 있는 VRI 제6차 결집본 경전 주석서·복주석서 원문에서 직접 뽑은
-            것 — 누르면 그 주석 문단으로 갑니다. (2) CST Bold Definitions — Digital Pāḷi
-            Dictionary 프로젝트(Bodhirasa Bhikkhu)가 CST 전체에서 뽑은 자료(2026-10-04,
-            369,147곳; 저장소에 라이선스 파일은 없고 내용은 VRI 원문)로, 율장·논장·청정도론
-            등 이 사이트에 아직 없는 책까지 들어 있습니다. (3) Digital Pāli Reader(DPR)의
-            주석서·복주석서 용어 목록(attlist·tiklist, CC BY-NC-SA 4.0) 가운데 위 자료에 없는 것 —
-            빠알리 용어집 통합 자료에서 &ldquo;DPR&rdquo;로만 표시된 17,363줄. (4) 빠알리 용어집
-            (github.com/dhammapiya3-lab/pali-glossary)의 &ldquo;자체 추출&rdquo; 2,429곳
-            (2026-11-30 엄격 재검토판) — 굵은 글씨와 &ldquo;…ti&rdquo; 꼴 가운데 위 두 자료에
-            없는 것을 뽑아, AI가 엄격한 기준으로 표제의 뜻을 풀어 주는 구절이라고 본 것만
-            남기고 표제를 기본형으로 고친 것(CC BY-NC-SA 4.0). AI 판정이라 인용 전에 원문을
-            확인해야 합니다. 같은 곳(같은 말·같은 문단)은 한
-            번만 보여 주고, 글은 원문 그대로입니다. 방식은 Digital Pāli Reader의
+            &ldquo;~ti&rdquo; 앞)을 모아 낱말로 찾게 한 것입니다. 두 자료를
+            합쳤습니다. (1) 이 사이트에 있는 VRI 제6차 결집본 경전
+            주석서·복주석서 원문에서 직접 뽑은 것 — 누르면 그 주석 문단으로
+            갑니다. (2) CST Bold Definitions — Digital Pāḷi Dictionary
+            프로젝트(Bodhirasa Bhikkhu)가 CST 전체에서 뽑은 자료(2026-10-04,
+            369,147곳; 저장소에 라이선스 파일은 없고 내용은 VRI 원문)로,
+            율장·논장·청정도론 등 이 사이트에 아직 없는 책까지 들어 있습니다.
+            (3) Digital Pāli Reader(DPR)의 주석서·복주석서 용어
+            목록(attlist·tiklist, CC BY-NC-SA 4.0) 가운데 위 자료에 없는 것 —
+            빠알리 용어집 통합 자료에서 &ldquo;DPR&rdquo;로만 표시된 17,363줄.
+            (4) 빠알리 용어집 (github.com/dhammapiya3-lab/pali-glossary)의
+            &ldquo;자체 추출&rdquo; 2,429곳 (2026-11-30 엄격 재검토판) — 굵은
+            글씨와 &ldquo;…ti&rdquo; 꼴 가운데 위 두 자료에 없는 것을 뽑아, AI가
+            엄격한 기준으로 표제의 뜻을 풀어 주는 구절이라고 본 것만 남기고
+            표제를 기본형으로 고친 것(CC BY-NC-SA 4.0). AI 판정이라 인용 전에
+            원문을 확인해야 합니다. 같은 곳(같은 말·같은 문단)은 한 번만 보여
+            주고, 글은 원문 그대로입니다. 방식은 Digital Pāli Reader의
             &ldquo;Aṭṭhakathā Terms&rdquo;·&ldquo;Ṭīkā Terms&rdquo;와 같습니다.
           </p>
         </CardContent>
@@ -463,8 +523,8 @@ export default function AboutPage() {
             조건을 준수하는 한에서 복사, 배포가 가능합니다.
           </p>
           <p>
-            단, 출판사에 계약되어 있으며 양해를 얻어 게시하는 번역(법현 스님 번역본)은
-            이 사이트(앱)에서 복사하지 못하도록 했습니다.
+            단, 출판사에 계약되어 있으며 양해를 얻어 게시하는 번역(법현 스님
+            번역본)은 이 사이트(앱)에서 복사하지 못하도록 했습니다.
           </p>
         </CardContent>
       </Card>

@@ -11,7 +11,7 @@ import { SuttaView } from "@/components/sutta/sutta-view";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { fetchSuttaIndex } from "@/lib/content";
-import { suttaHref, suttaLabel } from "@/lib/format";
+import { suttaHref, suttaLabelWithAlt } from "@/lib/format";
 import type { Edition, SuttaIndexEntry } from "@/types";
 
 type State =
@@ -175,7 +175,7 @@ export function SuttaReader({ editions }: { editions: Edition[] }) {
       ),
     })),
     {
-      label: suttaLabel(sutta.id),
+      label: suttaLabelWithAlt(sutta.id),
       options: index
         .filter(
           (s) =>
@@ -183,7 +183,7 @@ export function SuttaReader({ editions }: { editions: Edition[] }) {
         )
         .map((s) => ({
           label: titleOf(s),
-          sub: suttaLabel(s.id),
+          sub: suttaLabelWithAlt(s.id),
           href: suttaHref(s.id),
           current: s.id === sutta.id,
         })),
@@ -207,7 +207,7 @@ export function SuttaReader({ editions }: { editions: Edition[] }) {
     chapters: bookScope.map((s) => ({
       id: s.id,
       title: titleOf(s),
-      sub: suttaLabel(s.id),
+      sub: suttaLabelWithAlt(s.id),
       group: s.trail.groups.at(-1)?.label ?? null,
     })),
   };

@@ -19,6 +19,7 @@ import {
 import path from "node:path";
 import { z } from "zod";
 import {
+  altNumbersSchema,
   extrasSchema,
   parallelsSchema,
   suttaTitlesSchema,
@@ -43,6 +44,7 @@ import {
 } from "../src/lib/segments";
 import { INLINE_SUTTA_LIMIT } from "../src/lib/constants";
 import { seal } from "../src/lib/seal";
+import { joinAltNumbers } from "../src/lib/alt-number";
 import { SOURCE_ROOT } from "./paths";
 import { suttaFilePath } from "./source-paths";
 import type {
@@ -1148,6 +1150,60 @@ for (const s of allSuttas) {
   seen.add(s.id);
 }
 
+// 수따센따 옛 경 번호 (content/sc-alt-numbers.json, scripts/import-sc-alt-numbers.py)
+// 같은 경 번호면 그대로, 우리 묶음(예: sn35.171-173)이 수따센따에서 여러 경으로 나뉘면 첫·끝 옛 번호를 합친다
+const altFile = path.join(ROOT, "content", "sc-alt-numbers.json");
+const altNumbers: Record<string, string> = {};
+const altJoined: string[] = [];
+let altSource: { commit: string; date: string } | null = null;
+if (existsSync(altFile)) {
+  const raw = z
+    .object({
+      commit: z.string(),
+      date: z.string(),
+      alt: z.record(z.string(), z.string()),
+    })
+    .parse(readJson(altFile));
+  altSource = { commit: raw.commit, date: raw.date };
+  // 묶음 이름(sn35) → [시작, 끝, 옛 번호]
+  const spans = new Map<string, [number, number, string][]>();
+  for (const [uid, alt] of Object.entries(raw.alt)) {
+    const m = uid.match(/^([a-z]+\d*)\.?(\d+)(?:-(\d+))?$/);
+    if (!m) continue;
+    const key = uid.includes(".") ? m[1] : m[1].replace(/\d+$/, "");
+    const from = Number(m[2]);
+    const list = spans.get(key) ?? [];
+    list.push([from, m[3] ? Number(m[3]) : from, alt]);
+    spans.set(key, list);
+  }
+  /** from~to 를 빈틈없이 덮는 수따센따 경들 (긴 것부터 시도) */
+  const tile = (key: string, from: number, to: number): string[] | null => {
+    if (from > to) return [];
+    const starts = (spans.get(key) ?? [])
+      .filter(([a, b]) => a === from && b <= to)
+      .sort((x, y) => y[1] - x[1]);
+    for (const [, b, alt] of starts) {
+      const rest = tile(key, b + 1, to);
+      if (rest) return [alt, ...rest];
+    }
+    return null;
+  };
+  for (const s of allSuttas) {
+    const direct = raw.alt[s.id];
+    if (direct) {
+      altNumbers[s.id] = direct;
+      continue;
+    }
+    const m = s.id.match(/^([a-z]+\d+)\.(\d+)-(\d+)$/);
+    if (!m) continue;
+    const parts = tile(m[1], Number(m[2]), Number(m[3]));
+    if (parts && parts.length > 1) {
+      altNumbers[s.id] = joinAltNumbers(parts[0], parts[parts.length - 1]);
+      altJoined.push(s.id);
+    }
+  }
+}
+
 if (errors.length) {
   console.error(
     `변환 실패 — 오류 ${errors.length}건. 아무 파일도 쓰지 않았습니다.`,
@@ -1175,6 +1231,19 @@ writeFileSync(
   JSON.stringify(catalogSchema.parse(catalog)),
 );
 writeFileSync(
+  path.join(OUT_DATA, "alt-numbers.json"),
+  JSON.stringify(
+    altNumbersSchema.parse({
+      source: altSource,
+      alt: altNumbers,
+      joined: altJoined,
+    }),
+  ),
+);
+console.log(
+  `옛 경 번호(수따센따): ${Object.keys(altNumbers).length}개 (그대로 ${Object.keys(altNumbers).length - altJoined.length} · 합친 것 ${altJoined.length})`,
+);
+writeFileSync(
   path.join(OUT_DATA, "editions.json"),
   JSON.stringify(editionsSchema.parse(editions)),
 );
@@ -1182,7 +1251,16 @@ writeFileSync(
 writeFileSync(
   path.join(OUT_DATA, "peu-version.json"),
   JSON.stringify(
-    z.object({ date: z.string() }).parse(JSON.parse(readFileSync(path.join(process.cwd(), "content/peu-version.json"), "utf8"))),
+    z
+      .object({ date: z.string() })
+      .parse(
+        JSON.parse(
+          readFileSync(
+            path.join(process.cwd(), "content/peu-version.json"),
+            "utf8",
+          ),
+        ),
+      ),
   ),
 );
 // 빠알리-싱할라 사전 자료 날짜 (매달 자동 확인이 content/pali-sinhala/version.json 을 고친다)
@@ -1191,7 +1269,14 @@ writeFileSync(
   JSON.stringify(
     z
       .object({ date: z.string(), commit: z.string() })
-      .parse(JSON.parse(readFileSync(path.join(process.cwd(), "content/pali-sinhala/version.json"), "utf8"))),
+      .parse(
+        JSON.parse(
+          readFileSync(
+            path.join(process.cwd(), "content/pali-sinhala/version.json"),
+            "utf8",
+          ),
+        ),
+      ),
   ),
 );
 // 경 읽기 화면용 목록 — 본문이 있는 경만, 목록 순서대로 (SuttaIndexEntry)
@@ -1710,7 +1795,11 @@ function addDhpStoryLinks(
   const stories = z
     .record(
       z.string(),
-      z.object({ suttaId: z.string(), para: z.number().int(), title: z.string() }),
+      z.object({
+        suttaId: z.string(),
+        para: z.number().int(),
+        title: z.string(),
+      }),
     )
     .parse(readJson(path.join(ROOT, "content/dhp-story-paras.json")));
   const rows = readFileSync(tsvPath, "utf8")
@@ -1721,7 +1810,16 @@ function addDhpStoryLinks(
     const kinds = (extras[id] ??= {});
     const refs = (kinds.refs ??= []);
     // 같은 이야기로 가는 같은 링크는 한 번만 (예: 율장 소품 v.21 이 니까야 목록과 율장 목록에 함께 있음)
-    if (refs.some((r) => r.title === item.title && r.suttaId === item.suttaId && r.anchor === item.anchor && r.note === item.note)) return;
+    if (
+      refs.some(
+        (r) =>
+          r.title === item.title &&
+          r.suttaId === item.suttaId &&
+          r.anchor === item.anchor &&
+          r.note === item.note,
+      )
+    )
+      return;
     refs.push(item);
   };
   const dhpSide: [number, string, ExtraItem][] = [];
@@ -1734,12 +1832,24 @@ function addDhpStoryLinks(
         : targetCol;
     const first = verses?.split("~")[0];
     const story = first ? stories[first] : undefined;
-    if (cols.length < 4 || !verses || !targetCol || !target || !layer || !name || !story) {
-      errors.push(`content/dhp-story-links.tsv ${i + 1}번째 줄: 칸이 모자라거나 게송 ${first} 이야기 자리를 모릅니다`);
+    if (
+      cols.length < 4 ||
+      !verses ||
+      !targetCol ||
+      !target ||
+      !layer ||
+      !name ||
+      !story
+    ) {
+      errors.push(
+        `content/dhp-story-links.tsv ${i + 1}번째 줄: 칸이 모자라거나 게송 ${first} 이야기 자리를 모릅니다`,
+      );
       continue;
     }
     if (target !== "-" && !known.has(target)) {
-      errors.push(`content/dhp-story-links.tsv: "${target}" 경이 목록에 없습니다`);
+      errors.push(
+        `content/dhp-story-links.tsv: "${target}" 경이 목록에 없습니다`,
+      );
       continue;
     }
     const verseLabel = `게송 ${verses}번 이야기`;
@@ -1751,9 +1861,15 @@ function addDhpStoryLinks(
         title: `${verseLabel} — ${name}${linked && layer === "attha" ? " (주석서)" : ""}`,
         ...(linked ? { suttaId: target } : {}),
         ...(linked && layer === "attha" ? { layer: "attha" as const } : {}),
-        note: [linked ? null : "이 사이트에는 아직 없는 문헌 — 등록되면 링크가 생깁니다", note.trim() || null]
-          .filter(Boolean)
-          .join(" · ") || null,
+        note:
+          [
+            linked
+              ? null
+              : "이 사이트에는 아직 없는 문헌 — 등록되면 링크가 생깁니다",
+            note.trim() || null,
+          ]
+            .filter(Boolean)
+            .join(" · ") || null,
       },
     ]);
     if (linked) {

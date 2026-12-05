@@ -166,7 +166,6 @@ export const similesSchema = z.object({
   ),
 });
 
-
 export const catalogNodeSchema: z.ZodType<CatalogNode> = z.lazy(() =>
   z.object({
     id: z.string().min(1),
@@ -431,4 +430,13 @@ export const editionInfoSchema: z.ZodType<EditionInfo> = z.object({
       ),
     }),
   ),
+});
+
+/** 수따센따 옛 경 번호 (src/data/alt-numbers.json — scripts/build-content.ts) */
+export const altNumbersSchema = z.object({
+  source: z.object({ commit: z.string(), date: z.string() }).nullable(),
+  /** 우리 경 번호 → 옛 번호 */
+  alt: z.record(z.string(), z.string()),
+  /** 묶음이 달라 첫·끝 옛 번호를 합친 경 */
+  joined: z.array(z.string()),
 });

@@ -2,7 +2,7 @@
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
-import { suttaHref, suttaLabel } from "@/lib/format";
+import { suttaHref, suttaLabelWithAlt } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 interface SuttaLink {
@@ -32,7 +32,7 @@ export function SuttaEndNav({
           </span>
           <span className="truncate text-sm">
             <span className="mr-1.5 text-xs text-faint">
-              {suttaLabel(prev.id)}
+              {suttaLabelWithAlt(prev.id)}
             </span>
             {prev.title}
           </span>
@@ -51,7 +51,7 @@ export function SuttaEndNav({
           </span>
           <span className="max-w-full truncate text-sm">
             <span className="mr-1.5 text-xs text-faint">
-              {suttaLabel(next.id)}
+              {suttaLabelWithAlt(next.id)}
             </span>
             {next.title}
           </span>
