@@ -51,11 +51,12 @@ const SECTIONS: {
     main: {
       href: "/suttas/",
       label: "경전",
-      note: "5부 니까야 · 주제 · 주석 문헌",
+      note: "5부 니까야 · 주제 · 비유 · 주석 문헌",
     },
     items: [
       ...NIKAYAS.map(([id, name]) => ({ href: `/suttas/${id}/`, label: name })),
       { href: "/topics/", label: "주제별 경전", note: "ATI 주제 색인" },
+      { href: "/similes/", label: "비유 색인", note: "ATI 비유 색인" },
       {
         href: "/suttas/vism/",
         label: "위숫디막가",

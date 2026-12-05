@@ -38,6 +38,7 @@ import {
   extrasSchema,
   suttaIndexSchema,
   suttaTextSchema,
+  similesSchema,
   topicsSchema,
 } from "@/lib/schemas";
 import type {
@@ -215,6 +216,21 @@ export function fetchTopics(): Promise<Topics> {
     });
   }
   return topicsPromise;
+}
+
+export type Similes = z.infer<typeof similesSchema>;
+let similesPromise: Promise<Similes> | null = null;
+/** ATI 비유 — 비유마다 이름과 그 비유가 나오는 경 (한 번만 받는다) */
+export function fetchSimiles(): Promise<Similes> {
+  if (!similesPromise) {
+    similesPromise = getJson("/data/similes.json").then((d) =>
+      similesSchema.parse(d),
+    );
+    similesPromise.catch(() => {
+      similesPromise = null;
+    });
+  }
+  return similesPromise;
 }
 
 export function fetchSuttaIndex(): Promise<SuttaIndexEntry[]> {

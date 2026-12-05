@@ -138,6 +138,34 @@ export const topicsSchema = z.object({
     z.array(z.object({ t: z.string(), n: z.string() })),
   ),
 });
+/** ATI 비유 색인 (public/data/similes.json, scripts/build-similes.ts) */
+export const similesSchema = z.object({
+  similes: z.array(
+    z.object({
+      id: z.string(),
+      /** 비유 이름 (한국어, 영어) */
+      ko: z.string(),
+      en: z.string(),
+      items: z.array(
+        z.object({
+          /** 비유의 모습 · 가리키는 뜻 (한국어) — 비어 있을 수 있다 */
+          v: z.string(),
+          m: z.string(),
+          /** 같은 것의 ATI 영어 원문 */
+          ve: z.string(),
+          me: z.string(),
+          /** ATI 의 경 표기 (MN 22 등) */
+          ref: z.string(),
+          /** 이 사이트 경 id */
+          s: z.string(),
+          /** 법구경: 그 게송 문장 번호 */
+          k: z.string().optional(),
+        }),
+      ),
+    }),
+  ),
+});
+
 
 export const catalogNodeSchema: z.ZodType<CatalogNode> = z.lazy(() =>
   z.object({

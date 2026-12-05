@@ -10,6 +10,7 @@ import {
   parallelsByParagraph,
   useParallels,
 } from "@/components/sutta/parallels";
+import { SimileChips } from "@/components/similes/simile-chips";
 import { TopicChips } from "@/components/topics/topic-chips";
 import {
   BookA,
@@ -1697,6 +1698,7 @@ export function SuttaView({
           >
             <Breadcrumb items={head.crumbs} />
             <TopicChips suttaId={suttaId} />
+            <SimileChips suttaId={suttaId} />
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
               <EditionBadges
                 editions={layer === "sutta" ? editions : commEditions}
