@@ -1155,6 +1155,7 @@ for (const s of allSuttas) {
 const altFile = path.join(ROOT, "content", "sc-alt-numbers.json");
 const altNumbers: Record<string, string> = {};
 const altJoined: string[] = [];
+const altShared: string[] = [];
 let altSource: { commit: string; date: string } | null = null;
 if (existsSync(altFile)) {
   const raw = z
@@ -1194,12 +1195,24 @@ if (existsSync(altFile)) {
       altNumbers[s.id] = direct;
       continue;
     }
-    const m = s.id.match(/^([a-z]+\d+)\.(\d+)-(\d+)$/);
+    const m = s.id.match(/^([a-z]+\d+)\.(\d+)(?:-(\d+))?$/);
     if (!m) continue;
-    const parts = tile(m[1], Number(m[2]), Number(m[3]));
+    const from = Number(m[2]);
+    const to = m[3] ? Number(m[3]) : from;
+    const parts = m[3] ? tile(m[1], from, to) : null;
     if (parts && parts.length > 1) {
       altNumbers[s.id] = joinAltNumbers(parts[0], parts[parts.length - 1]);
       altJoined.push(s.id);
+      continue;
+    }
+    // 수따센따가 여러 경을 하나로 묶어 옛 번호를 적었으면(예: sn35.138-139 → "SN 35.137–138")
+    // 그 안에 드는 우리 경(sn35.138, sn35.139)에 그 옛 번호를 그대로 붙인다 (2026-12-05 사용자 요청)
+    const cover = (spans.get(m[1]) ?? [])
+      .filter(([a, b]) => a <= from && to <= b && b > a)
+      .sort((x, y) => x[1] - x[0] - (y[1] - y[0]))[0];
+    if (cover) {
+      altNumbers[s.id] = cover[2];
+      altShared.push(s.id);
     }
   }
 }
@@ -1237,11 +1250,12 @@ writeFileSync(
       source: altSource,
       alt: altNumbers,
       joined: altJoined,
+      shared: altShared,
     }),
   ),
 );
 console.log(
-  `옛 경 번호(수따센따): ${Object.keys(altNumbers).length}개 (그대로 ${Object.keys(altNumbers).length - altJoined.length} · 합친 것 ${altJoined.length})`,
+  `옛 경 번호(수따센따): ${Object.keys(altNumbers).length}개 (그대로 ${Object.keys(altNumbers).length - altJoined.length - altShared.length} · 합친 것 ${altJoined.length} · 수따센따 묶음 번호를 함께 쓴 것 ${altShared.length})`,
 );
 writeFileSync(
   path.join(OUT_DATA, "editions.json"),

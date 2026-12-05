@@ -439,4 +439,6 @@ export const altNumbersSchema = z.object({
   alt: z.record(z.string(), z.string()),
   /** 묶음이 달라 첫·끝 옛 번호를 합친 경 */
   joined: z.array(z.string()),
+  /** 수따센따가 여러 경을 묶어 적은 옛 번호를 그 안의 우리 경에 그대로 붙인 경 */
+  shared: z.array(z.string()),
 });

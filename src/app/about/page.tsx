@@ -202,6 +202,23 @@ export default function AboutPage() {
                       </p>
                       <p>
                         <span className="font-semibold text-foreground">
+                          SuttaCentral이 묶어 적은 것
+                        </span>{" "}
+                        — 경 {altNumbers.shared.length}개는 SuttaCentral이 여러
+                        경을 하나로 묶어 옛 번호를 적었고 이 사이트는 나누어
+                        실었습니다. 이런 경에는 SuttaCentral이 묶어 적은 옛
+                        번호를 그대로 붙였습니다. 예: AN 10.237 (AN 10.217–219).
+                      </p>
+                      <p>
+                        <span className="font-semibold text-foreground">
+                          이용 조건
+                        </span>{" "}
+                        — SuttaCentral 저작권 안내에 따르면 SuttaCentral이 직접
+                        만든 자료는 CC0(퍼블릭 도메인)이고, 병행 경전 정보 같은
+                        참조 자료는 저작권 대상이 아닙니다.
+                      </p>
+                      <p>
+                        <span className="font-semibold text-foreground">
                           출처
                         </span>{" "}
                         — SuttaCentral sc-data (github.com/suttacentral/sc-data)
@@ -217,7 +234,7 @@ export default function AboutPage() {
                 <td className="px-3 py-3">
                   SN·AN·Iti 경 {Object.keys(altNumbers.alt).length}개
                 </td>
-                <td className="px-5 py-3">{LICENSE_UNKNOWN}</td>
+                <td className="px-5 py-3">CC0 (SuttaCentral)</td>
               </tr>
             </tbody>
           </table>
