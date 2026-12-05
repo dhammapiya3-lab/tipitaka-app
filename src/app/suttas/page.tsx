@@ -41,22 +41,6 @@ export default function SuttasPage() {
         <PitakaTabs>
           <h2 className="px-2 pt-2 pb-3 text-sm font-bold">5부 니까야</h2>
           <NikayaCards items={getNikayaSummaries()} />
-          <h2 className="px-2 pt-6 pb-3 text-sm font-bold">주제로 찾기</h2>
-          <ListCard
-            badge={<span className="text-base">#</span>}
-            title="주제별 경전"
-            pali="Access to Insight 주제 색인"
-            description="자애·선정·연기 … 사람이 정리한 주제 색인으로 경을 모아 봅니다"
-            href="/topics/"
-          />
-          <div className="h-3" />
-          <ListCard
-            badge={<span className="text-base">≈</span>}
-            title="비유 색인"
-            pali="Access to Insight 비유 색인"
-            description="뗏목·독화살·불타는 집 … 경전 속 비유 325가지를 가나다순으로 찾아봅니다"
-            href="/similes/"
-          />
           <h2 className="px-2 pt-6 pb-3 text-sm font-bold">주석 문헌</h2>
           <div className="flex flex-col gap-3">
             {COMMENTARIES.map((c) => (
@@ -75,6 +59,22 @@ export default function SuttasPage() {
               />
             ))}
           </div>
+          <h2 className="px-2 pt-6 pb-3 text-sm font-bold">주제로 찾기</h2>
+          <ListCard
+            badge={<span className="text-base">#</span>}
+            title="주제별 경전"
+            pali="Access to Insight 주제 색인"
+            description="자애·선정·연기 … 사람이 정리한 주제 색인으로 경을 모아 봅니다"
+            href="/topics/"
+          />
+          <div className="h-3" />
+          <ListCard
+            badge={<span className="text-base">≈</span>}
+            title="비유 색인"
+            pali="Access to Insight 비유 색인"
+            description="뗏목·독화살·불타는 집 … 경전 속 비유 325가지를 가나다순으로 찾아봅니다"
+            href="/similes/"
+          />
         </PitakaTabs>
       </Screen>
     </>
