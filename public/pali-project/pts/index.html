@@ -98,13 +98,13 @@ mark{background:var(--mark);color:inherit;border-radius:2px}
 </header>
 <div class="layout">
   <nav class="card" id="treeCard" aria-label="PTS본 목록">
-    <input class="filter" id="tf" type="search" placeholder="책·경 이름이나 번호로 목록 거르기" aria-label="목록 거르기" autocomplete="off" spellcheck="false">
+    <input class="filter" id="tf" type="search" placeholder="책·경 이름이나 번호(dn1, s12.1)로 거르기" aria-label="목록 거르기" autocomplete="off" spellcheck="false">
     <ul class="tree" id="tree"><li class="empty">목록을 불러오는 중…</li></ul>
   </nav>
   <div id="main">
     <section class="card" aria-label="찾기">
       <div class="bar">
-        <input type="search" id="q" placeholder="경 번호 · PTS 쪽 · 빠알리 낱말" aria-label="경 번호, PTS 쪽수 또는 낱말" autocomplete="off" spellcheck="false">
+        <input type="search" id="q" placeholder="경 번호(d1, mn10, s12.1, a4.1) · PTS 쪽 · 빠알리 낱말" aria-label="경 번호, PTS 쪽수 또는 낱말" autocomplete="off" spellcheck="false">
         <button class="btn pri" id="go" type="button">찾기</button>
       </div>
       <div class="ex">예: <button type="button">SN 12.1</button><button type="button">MN 10</button><button type="button">DN 22</button><button type="button">AN 4.1</button><button type="button">S II 1</button><button type="button">Vin I 1</button><button type="button">Dhs 1</button><button type="button">paṭiccasamuppād</button></div>
@@ -156,10 +156,10 @@ function buildTree(){
   T.innerHTML=h;
 }
 function secBtn(b,s){return '<li><button class="sec" type="button" data-sec="'+esc(s[0])+'"><span class="sid">'+esc(s[0])+'</span>'+esc(s[1]||(ptsRef(b,s[3],s[4])))+'</button></li>'}
-function fillBook(code,filter){
+function fillBook(code,filter,exact){
   const b=BOOK[code];const ul=document.querySelector('li[data-book="'+code+'"]>ul');if(!ul)return;
-  const f=filter?fold(filter):'';
-  const secs=b.secs.filter(s=>!f||fold(s[0]+' '+s[1]+' '+s[2]).includes(f));
+  const f=exact||(filter?fold(filter):'');
+  const secs=b.secs.filter(s=>exact?s[0]===exact:(!f||fold(s[0]+' '+s[1]+' '+s[2]).includes(f)));
   const multiV=b.vols.length>1;let h='',lastV=null,lastG=null,open=false;
   const close=()=>{if(open){h+='</ul></li>';open=false}};
   let vOpen=false;
@@ -181,12 +181,18 @@ $('tree').addEventListener('click',e=>{
 });
 let tft;$('tf').addEventListener('input',()=>{clearTimeout(tft);tft=setTimeout(()=>{
   const f=$('tf').value.trim();
+  const r=f?parseRef(f):null;
+  if(r&&r.sec){const code=SEC[r.sec].book;
+    for(const b of IDX){const li=document.querySelector('li[data-book="'+b.c+'"]');li.hidden=b.c!==code;const t=li.firstElementChild,ul=t.nextElementSibling;
+      if(b.c===code){fillBook(code,'',r.sec);t.setAttribute('aria-expanded','true');ul.hidden=false}else{ul.dataset.filled='';ul.innerHTML='';t.setAttribute('aria-expanded','false');ul.hidden=true}}
+    return}
   for(const b of IDX){const li=document.querySelector('li[data-book="'+b.c+'"]');const ff=fold(f);
     const any=!f||fold(b.n+' '+b.ko+' '+b.ab).includes(ff)||b.secs.some(s=>fold(s[0]+' '+s[1]+' '+s[2]).includes(ff));
     li.hidden=!any;const t=li.firstElementChild,ul=t.nextElementSibling;
     if(f&&any){const bookHit=fold(b.n+' '+b.ko+' '+b.ab).includes(ff);fillBook(b.c,bookHit?'':f);t.setAttribute('aria-expanded','true');ul.hidden=false}
     else if(!f){ul.dataset.filled='';ul.innerHTML='';t.setAttribute('aria-expanded','false');ul.hidden=true}}
 },250)});
+$('tf').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const r=parseRef($('tf').value);if(r&&r.sec)location.hash='r='+encodeURIComponent(r.seg||r.sec)+(r.page?'&p='+r.page:'')});
 $('treeToggle').addEventListener('click',()=>{const o=$('treeCard').classList.toggle('open');$('treeToggle').setAttribute('aria-expanded',String(o))});
 
 /* ---------- 읽기 ---------- */
