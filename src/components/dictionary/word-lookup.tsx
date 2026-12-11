@@ -3,6 +3,7 @@
 import { Check, CloudOff, Pencil, SearchX } from "lucide-react";
 import Link from "next/link";
 import { Fragment, useEffect, useState } from "react";
+import { PronounceButtons } from "@/components/dictionary/pronounce-button";
 import { EmptyState } from "@/components/shared/empty-state";
 import { InlineText } from "@/components/sutta/inline-text";
 import { Button } from "@/components/ui/button";
@@ -28,6 +29,7 @@ import {
   type WordLookup,
 } from "@/lib/content";
 import { suttaHref, suttaLabel } from "@/lib/format";
+import { DPD_AUDIO_ENABLED } from "@/lib/dpd-audio";
 import { normalizeWord } from "@/lib/pali";
 import {
   DICTIONARY_LABELS,
@@ -391,6 +393,9 @@ export function WordLookupResult({
                 화면 양식을 DPD에서 가져왔습니다. 매달 고쳐지는 진행 중인
                 작업입니다. (사용한 판: v0.4.20261026, 이용 조건 CC BY-NC-SA
                 4.0)
+                {DPD_AUDIO_ENABLED
+                  ? " 발음 음성(남·여)은 DPD가 Bhashini(인도 정부 AI 음성)로 만든 기계 음성입니다."
+                  : null}
               </p>
             </section>
           ) : null
@@ -652,12 +657,15 @@ function DpdCard({
 
   return (
     <article className="flex flex-col gap-2 py-3 first:pt-1">
-      <h4
-        lang="pi"
-        className="font-pali text-lg font-bold text-amber-800 dark:text-amber-300"
-      >
-        {entry.lemma}
-      </h4>
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <h4
+          lang="pi"
+          className="font-pali text-lg font-bold text-amber-800 dark:text-amber-300"
+        >
+          {entry.lemma}
+        </h4>
+        {DPD_AUDIO_ENABLED ? <PronounceButtons lemma={entry.lemma} /> : null}
+      </div>
       <p className="font-pali leading-relaxed">
         <span>{entry.pos}.</span>{" "}
         {entry.meaning1 ? (

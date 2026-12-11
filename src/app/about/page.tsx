@@ -1,3 +1,4 @@
+import { DPD_AUDIO_ENABLED } from "@/lib/dpd-audio";
 import type { Metadata } from "next";
 import { TopLevelPage } from "@/components/layout/page-header";
 import { EditionInfoDialog } from "@/components/about/edition-details";
@@ -320,7 +321,10 @@ export default function AboutPage() {
             — 보디라사(Bodhirasa) 스님과 기여자들이 만드는 빠알리-영어
             사전입니다. 사전 자료, 문법 모듈, 화면 양식을 DPD에서 가져왔습니다.
             매달 고쳐지는 진행 중인 작업입니다. (사용한 판: v0.4.20261026, 이용
-            조건 CC BY-NC-SA 4.0){" "}
+            조건 CC BY-NC-SA 4.0)
+            {DPD_AUDIO_ENABLED
+              ? " 낱말 창의 발음 음성(남·여)도 DPD 것입니다 — DPD가 Bhashini(인도 정부 AI 음성)로 만든 기계 음성이며, 이용 조건은 DPD와 같습니다(github.com/digitalpalidictionary/dpd-audio)."
+              : null}{" "}
             <a
               href="https://www.dpdict.net/"
               className="font-semibold text-primary underline-offset-4 hover:underline"
@@ -406,8 +410,8 @@ export default function AboutPage() {
             <span className="font-semibold text-foreground">
               Tipiṭaka Pāḷi-Myanmar Abhidhān
             </span>{" "}
-            — 『တိပိဋက ပါဠိ-မြန်မာ အဘိဓာန်』. 삼장의 빠알리어를 미얀마어로
-            풀이한 사전입니다.
+            — 『တိပိဋက ပါဠိ-မြန်မာ အဘိဓာန်』. 삼장의 빠알리어를 미얀마어로 풀이한
+            사전입니다.
           </p>
           <p>
             <span className="text-foreground">기획·출판:</span> 1950년대에
@@ -476,8 +480,8 @@ export default function AboutPage() {
               우 호크 세인 『미얀마어-영어-빠알리어 사전』 (U Hoke Sein, The
               Universal Burmese-English-Pali Dictionary)
             </span>{" "}
-            — 우 호크 세인(ဦးဟုတ်စိန်, 1890–1984)이 펴낸 미얀마어 낱말의 영어
-            뜻과 빠알리어 대응어 사전입니다. 사전에서 미얀마 글자로 찾으면
+            — 우 호크 세인(ဦးဟုတ်စိန်, 1890–1984)이 펴낸 미얀마어 낱말의 영어 뜻과
+            빠알리어 대응어 사전입니다. 사전에서 미얀마 글자로 찾으면
             위키낱말사전과 함께 나옵니다. 자료: Pn Daza 스님의 MEP Dictionary 앱
             저장소 (github.com/pndaza/mep_dictionary, 2026-05-30판, 71,427항목).
             그 저장소에 따르면 자료는 붓다쩨따만(ဗုဒ္ဓစေတမန်)이 낸 iOS 앱에서

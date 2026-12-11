@@ -1,0 +1,65 @@
+# DPD 발음 음성을 Cloudflare R2 에 올린다 — 손으로만 시작 (Actions 화면 → "DPD 발음 음성 올리기" → Run workflow).
+#
+# 1. github.com/digitalpalidictionary/dpd-audio 의 최신 릴리스(dpd_audio_<판>.tar.gz, 약 1GB)를 받는다
+# 2. scripts/dpd-audio-export.py 로 낱말마다 mp3 파일로 꺼낸다 (m/ 남자, f/ 여자)
+# 3. rclone 으로 R2 버킷에 올린다 (바뀐 것만 올림 — 새 판이 나와 다시 돌려도 됨)
+#
+# 필요한 비밀값 (저장소 Settings → Secrets and variables → Actions, 사용자가 직접 넣음):
+#   R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET
+# 사이트는 functions/audio/dpd/[[path]].js 가 R2 버킷(바인딩 이름 DPD_AUDIO)에서 읽어 보낸다.
+name: DPD 발음 음성 올리기
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/dpd-audio-export.py
+          sparse-checkout-cone-mode: false
+
+      - name: 최신 음성 릴리스 받기
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p dl
+          gh release view -R digitalpalidictionary/dpd-audio --json tagName,publishedAt,assets \
+            --jq '"판: \(.tagName) (\(.publishedAt))", (.assets[] | "  \(.name)  \(.size/1e6|floor) MB")'
+          gh release download -R digitalpalidictionary/dpd-audio -D dl --pattern 'dpd_audio_*.tar.gz'
+          rm -f dl/dpd_audio_index_*
+          ls -la dl
+          tar -xzf dl/dpd_audio_*.tar.gz -C dl
+          rm -f dl/dpd_audio_*.tar.gz
+          find dl -name '*.db' -printf '%p %s\n'
+
+      - name: 낱말마다 mp3 로 꺼내기
+        run: |
+          DB=$(find dl -name '*.db' | head -1)
+          python3 -I scripts/dpd-audio-export.py "$DB" out
+          rm -f "$DB"
+          gh release view -R digitalpalidictionary/dpd-audio --json tagName --jq .tagName > out/version.txt
+          du -sh out/m out/f
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: R2 에 올리기
+        env:
+          RCLONE_CONFIG_R2_TYPE: s3
+          RCLONE_CONFIG_R2_PROVIDER: Cloudflare
+          RCLONE_CONFIG_R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          RCLONE_CONFIG_R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          RCLONE_CONFIG_R2_ENDPOINT: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+          RCLONE_CONFIG_R2_NO_CHECK_BUCKET: "true"
+          BUCKET: ${{ secrets.R2_BUCKET }}
+        run: |
+          curl -fsSL https://rclone.org/install.sh | sudo bash
+          rclone copy out "r2:$BUCKET/dpd" --transfers 48 --checkers 48 --size-only \
+            --header-upload "Cache-Control: public, max-age=2592000" --stats 1m --stats-one-line
+          rclone size "r2:$BUCKET/dpd"
