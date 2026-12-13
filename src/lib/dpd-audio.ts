@@ -8,7 +8,7 @@ export type DpdVoice = "m" | "f";
  * 발음 단추를 보일지 — R2 에 음성을 올리고(.github/workflows/dpd-audio-upload.yml)
  * Pages 에 버킷 바인딩(DPD_AUDIO)을 단 뒤 true 로 바꾼다.
  */
-export const DPD_AUDIO_ENABLED = false;
+export const DPD_AUDIO_ENABLED = true;
 
 /** DPD 의 lemma_clean — 표제어에서 " 1.01" 같은 번호를 뗀 것 (dpd-db db/models.py 와 같은 규칙) */
 export function lemmaClean(lemma: string): string {
