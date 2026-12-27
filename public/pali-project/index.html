@@ -585,7 +585,7 @@ section.abbr h2{font-size:1.05rem;margin:0 0 8px}
         const parts=await Promise.all([...new Set([...slugs,...lslugs])].map(async s=>{const k=key+'/'+s;await getJ(k);return cache[k]}));
         if(my!==searchSeq) return;
         data=[].concat(...parts);
-      }catch(e){msg(fail);return}
+      }catch(e){if(my===searchSeq) msg(fail);return}
     }
     if(my!==searchSeq) return;
     const [l0,q]=filter(); let l=q?l0:l0.filter(g=>g[1]!==null); if(view==='gl') l=l.filter(glOk); list=l; shown=0;
@@ -604,7 +604,7 @@ section.abbr h2{font-size:1.05rem;margin:0 0 8px}
       const my=searchSeq, key=view==='all'?'all':dict.id;
       while(list.length<shown+PAGE&&allQueue.length){
         const k=key+'/'+allQueue[0];
-        try{ await getJ(k); }catch(e){msg(fail);return}
+        try{ await getJ(k); }catch(e){if(my===searchSeq) msg(fail);return}
         if(my!==searchSeq||!browseAll) return;
         allQueue.shift(); for(const x of cache[k]) if((view!=='all'||x[1]!==null)&&(view!=='gl'||glOk(x))) list.push(x);
       }
@@ -876,7 +876,10 @@ section.abbr h2{font-size:1.05rem;margin:0 0 8px}
     }
     $('letters').innerHTML='<button type="button" data-slug="*" class="allbtn">전체<small>모든 글자</small></button>'+lettersOf().filter(l=>l[0]!=='ṃ').map(([l,s,n])=>'<button type="button" data-slug="'+s+'"'+(n?'':' disabled title="이 글자로 시작하는 표제어가 없습니다"')+'>'+esc(l)+'<small>'+n.toLocaleString()+'</small></button>').join('');
   }
+  // 사전·글자를 빨리 바꾸면 먼저 부른 자료가 늦게 도착해 새 화면을 덮어쓸 수 있음 → goSeq 로 마지막에 고른 것만 그린다
+  let goSeq=0;
   async function go(v,id,slug){
+    const my=++goSeq; ++searchSeq;
     view=v==='all'?'all':v==='abbr'?'abbr':v==='gl'?'gl':'dict';
     if(view==='dict') dict=dicts.find(d=>d.id===id)||(dict&&dict.id!=='gl'?dict:null)||dicts[0];
     if(view==='gl') dict=meta.gloss;
@@ -890,9 +893,9 @@ section.abbr h2{font-size:1.05rem;margin:0 0 8px}
     msg('불러오는 중…');
     try{
       const k=(view==='all'?'all':dict.id)+'/'+cur;
-      await getJ(k);
+      await getJ(k); if(my!==goSeq) return;
       letterData=cache[k]; render();
-    }catch(e){msg(fail)}
+    }catch(e){if(my===goSeq) msg(fail)}
   }
   function fromHash(){const h=location.hash.slice(1);const i=h.indexOf('-');return i>0?[h.slice(0,i),h.slice(i+1)]:[h||null,null]}
   function nav(target,slug,clear){if(clear) $('q').value=''; if(target==='all') go('all',null,slug); else if(target==='abbr') go('abbr'); else if(target==='gl'&&meta.gloss) go('gl',null,slug); else go('dict',target,slug)}
